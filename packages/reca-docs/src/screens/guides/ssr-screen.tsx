@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const SsrScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Server-Side Rendering</h1>
         <p>
@@ -61,7 +61,7 @@ const MyServerComponent = (props: IMyProps) => {
     return <div>{store.data}</div>;
 };`}</code></pre>
 
-        <Alert severity="warning" sx={{my: 2}}>
+        <Alert severity="warning" sx={{ my: 2 }}>
             On the server, lifecycle methods (<code>activate</code>, <code>dispose</code>,
             <code>update</code>, etc.) are <strong>not called</strong>. Only the constructor
             runs. Use <code>activate()</code> for data fetching only on the client.
@@ -141,3 +141,5 @@ const DataPage = async (props: IPageProps) => {
         </table>
     </DocContent>
 );
+
+export const SsrScreen = (): JSX.Element => content;

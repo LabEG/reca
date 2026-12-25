@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const AppStructureScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Application Structure</h1>
         <p>
@@ -39,7 +39,7 @@ export const AppStructureScreen = (): JSX.Element => (
             The <code>app/</code> directory belongs entirely to Next.js App Router. Every file
             here is a thin routing shell: it imports a page component from <code>src/pages/</code>
             and renders it inside the layout. <strong>No business logic, no stores, no
-            services here.</strong>
+                services here.</strong>
         </p>
         <pre><code>{`// app/products/page.tsx  ← just a route entry point
 "use client";
@@ -61,7 +61,7 @@ const ProductsPage = (): JSX.Element => (
 
 export default ProductsPage;`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             Because all real code lives in <code>src/</code>, migrating from Next.js to Remix,
             Vite, or any other framework means changing only the <code>app/</code> folder.
             Everything in <code>src/</code> stays untouched.
@@ -79,7 +79,7 @@ export default ProductsPage;`}</code></pre>
             multiple smaller components. Pages own their own store, styles, and tests —
             exactly like regular components (see <strong>components/</strong> below).
         </p>
-        <Alert severity="warning" sx={{my: 2}}>
+        <Alert severity="warning" sx={{ my: 2 }}>
             In Next.js the name <code>pages/</code> is reserved for the Pages Router.
             If you use the App Router, name this folder <code>screens/</code> to avoid
             conflicts — the purpose and structure are identical.
@@ -164,7 +164,7 @@ export const Header = () => {
             </li>
         </ul>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             The dependency rule flows in one direction:{" "}
             <code>view-services</code> → <code>app-services</code> → <code>domain-services</code>.
             Infrastructure services can be injected at any layer. Repositories are only
@@ -259,12 +259,23 @@ export default function Page() { return <ProductListPage />; }
         <h2>Summary</h2>
         <ul>
             <li><code>app/</code> — Next.js routing only; thin wrappers that delegate to <code>src/</code></li>
-            <li><code>src/screens/</code> — full-screen page components with co-located store, styles, and tests (use <code>screens/</code> instead of <code>pages/</code> to avoid the Next.js naming conflict)</li>
-            <li><code>src/components/</code> — reusable components; each is a self-contained folder with view, store, styles, tests, and docs</li>
+            <li>
+                <code>src/screens/</code> — full-screen page components with co-located store, styles, and tests (use
+                <code>screens/</code> instead of <code>pages/</code> to avoid the Next.js naming conflict)
+            </li>
+            <li>
+                <code>src/components/</code> — reusable components; each is a self-contained folder with view, store, styles,
+                tests, and docs
+            </li>
             <li><code>src/services/</code> — business logic in four layers: domain, app, infrastructure, view</li>
             <li><code>src/repositories/</code> — all HTTP/data-access code; never called directly from components</li>
             <li><code>src/models/</code> — pure TypeScript interfaces; no logic</li>
-            <li><code>src/hooks/</code>, <code>helpers/</code>, <code>utils/</code>, <code>validations/</code>, <code>localization/</code> — supporting utilities, each with a clear scope</li>
+            <li>
+                <code>src/hooks/</code>, <code>helpers/</code>, <code>utils/</code>, <code>validations/</code>,
+                <code>localization/</code> — supporting utilities, each with a clear scope
+            </li>
         </ul>
     </DocContent>
 );
+
+export const AppStructureScreen = (): JSX.Element => content;

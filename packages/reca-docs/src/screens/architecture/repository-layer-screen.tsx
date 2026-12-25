@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const RepositoryLayerScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Repository Layer</h1>
         <p>
@@ -190,3 +190,5 @@ export class UserLocalRepository {
         </blockquote>
     </DocContent>
 );
+
+export const RepositoryLayerScreen = (): JSX.Element => content;

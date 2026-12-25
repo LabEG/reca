@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const ReferencesScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>References</h1>
         <p>
@@ -15,7 +15,7 @@ export const ReferencesScreen = (): JSX.Element => (
         <ul>
             <li>
                 Martin, R. C. (2017). <em>Clean Architecture: A Craftsman&apos;s Guide to Software
-                Structure and Design</em>. Prentice Hall.
+                    Structure and Design</em>. Prentice Hall.
                 <br />The foundational text on layered architecture and the Dependency Rule.
             </li>
             <li>
@@ -25,7 +25,7 @@ export const ReferencesScreen = (): JSX.Element => (
             </li>
             <li>
                 Gamma, E., Helm, R., Johnson, R., &amp; Vlissides, J. (1994). <em>Design Patterns:
-                Elements of Reusable Object-Oriented Software</em>. Addison-Wesley.
+                    Elements of Reusable Object-Oriented Software</em>. Addison-Wesley.
                 <br />The classic &quot;Gang of Four&quot; reference on design patterns including
                 Repository, Observer, and Strategy.
             </li>
@@ -36,7 +36,7 @@ export const ReferencesScreen = (): JSX.Element => (
             </li>
             <li>
                 Evans, E. (2003). <em>Domain-Driven Design: Tackling Complexity in the Heart of
-                Software</em>. Addison-Wesley.
+                    Software</em>. Addison-Wesley.
                 <br />Introduces Bounded Contexts, Aggregates, and the layered architecture approach.
             </li>
             <li>
@@ -180,3 +180,5 @@ export const ReferencesScreen = (): JSX.Element => (
         </ul>
     </DocContent>
 );
+
+export const ReferencesScreen = (): JSX.Element => content;

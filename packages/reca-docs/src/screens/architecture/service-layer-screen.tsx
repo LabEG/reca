@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const ServiceLayerScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Service Layer</h1>
         <p>
@@ -28,7 +28,10 @@ export const ServiceLayerScreen = (): JSX.Element => (
             <li><strong>Framework-independent</strong> — no React imports, no DOM access</li>
             <li><strong>Single Responsibility</strong> — one service per domain concept</li>
             <li><strong>Pure business logic</strong> — no UI state like loading flags or error messages</li>
-            <li><strong>Stateless or minimal state</strong> — most services are stateless; only hold state for caching or session-level data</li>
+            <li>
+                <strong>Stateless or minimal state</strong> — most services are stateless; only hold state for caching or
+                session-level data
+            </li>
         </ol>
 
         <h2>Example: Order Service</h2>
@@ -207,3 +210,5 @@ public async handlePlaceOrder(): Promise<void> {
         </blockquote>
     </DocContent>
 );
+
+export const ServiceLayerScreen = (): JSX.Element => content;

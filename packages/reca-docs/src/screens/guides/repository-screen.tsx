@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const RepositoryScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Repository Pattern</h1>
         <p>
@@ -152,3 +152,5 @@ export class TodoStore extends AutoStore {
         </ul>
     </DocContent>
 );
+
+export const RepositoryScreen = (): JSX.Element => content;

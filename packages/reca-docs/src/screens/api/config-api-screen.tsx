@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const ConfigApiScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Configuration API</h1>
         <p>
@@ -109,3 +109,5 @@ export const Providers = ({ children }) => {
 };`}</code></pre>
     </DocContent>
 );
+
+export const ConfigApiScreen = (): JSX.Element => content;

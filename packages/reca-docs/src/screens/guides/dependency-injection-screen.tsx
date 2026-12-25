@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const DependencyInjectionScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Dependency Injection</h1>
         <p>
@@ -58,7 +58,7 @@ const UserProfile = () => {
     return <div>{store.user?.name}</div>;
 };`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             The entire dependency graph is resolved automatically. You never need to
             manually instantiate services or repositories.
         </Alert>
@@ -67,7 +67,10 @@ const UserProfile = () => {
         <p>ReCA resolves constructor parameters using these rules:</p>
         <ol>
             <li>If the parameter type is a <strong>class</strong> — resolve it from the DI container (singleton)</li>
-            <li>If the parameter type is <code>Object</code> (i.e., a TypeScript interface) — inject <strong>props</strong> from the component</li>
+            <li>
+                If the parameter type is <code>Object</code> (i.e., a TypeScript interface) — inject <strong>props</strong> from
+                the component
+            </li>
             <li>Otherwise — inject <strong>props</strong></li>
         </ol>
 
@@ -186,3 +189,5 @@ class LoginStore extends AutoStore {
         </p>
     </DocContent>
 );
+
+export const DependencyInjectionScreen = (): JSX.Element => content;

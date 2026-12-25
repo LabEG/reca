@@ -1,7 +1,7 @@
-/* eslint-disable class-methods-use-this */
+/* eslint-disable @typescript-eslint/class-methods-use-this */
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
-import {config} from "../config.js";
+import { config } from "../config.js";
 
 export class Store<T extends object = object> {
 
@@ -10,8 +10,6 @@ export class Store<T extends object = object> {
      * in view redraw time
      */
     public isDrawTime: boolean = true;
-
-    protected redrawFunction: () => void = () => void 0;
 
     /**
      * Method for override in nested store.
@@ -119,5 +117,7 @@ export class Store<T extends object = object> {
     public forceRedraw (): void {
         this.redrawFunction();
     }
+
+    protected redrawFunction: () => void = () => void 0;
 
 }

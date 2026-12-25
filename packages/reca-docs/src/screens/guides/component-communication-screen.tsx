@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const ComponentCommunicationScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Component Communication</h1>
         <p>
@@ -85,7 +85,7 @@ export class UserEventService {
     }
 }`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             The service is a singleton — DI guarantees that <code>ProfileStore</code>
             and <code>HeaderStore</code> receive the <strong>same instance</strong>.
         </Alert>
@@ -138,7 +138,7 @@ export class HeaderStore extends AutoStore {
     }
 }`}</code></pre>
 
-        <Alert severity="warning" sx={{my: 2}}>
+        <Alert severity="warning" sx={{ my: 2 }}>
             Always unsubscribe in <code>dispose()</code>! Otherwise the listener will
             outlive the component and cause memory leaks or errors.
         </Alert>
@@ -274,7 +274,10 @@ export class CartBus extends EventBus<ICartEvents> {}`}</code></pre>
 
         <h2>Best Practices</h2>
         <ul>
-            <li>Put logic in a regular <strong>method</strong> (<code>private handleX()</code>) and keep a thin arrow property as a stable reference: <code>private readonly onX = () =&gt; this.handleX()</code></li>
+            <li>
+                Put logic in a regular <strong>method</strong> (<code>private handleX()</code>) and keep a thin arrow property
+                as a stable reference: <code>private readonly onX = () =&gt; this.handleX()</code>
+            </li>
             <li>Mark handlers with <code>@notAuto()</code> — they are implementation details, not state</li>
             <li>Subscribe in <code>activate()</code>, unsubscribe in <code>dispose()</code> — always</li>
             <li>Use <strong>enums</strong> for event names to avoid typos and enable auto-complete</li>
@@ -283,3 +286,5 @@ export class CartBus extends EventBus<ICartEvents> {}`}</code></pre>
         </ul>
     </DocContent>
 );
+
+export const ComponentCommunicationScreen = (): JSX.Element => content;

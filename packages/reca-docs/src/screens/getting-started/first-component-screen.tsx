@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const FirstComponentScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>First Component</h1>
         <p>
@@ -38,7 +38,7 @@ export class TodoStore extends AutoStore {
     }
 }`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             With <code>AutoStore</code>, any mutation to a public property automatically triggers a
             re-render. No actions, reducers, or dispatch calls needed.
         </Alert>
@@ -89,7 +89,10 @@ export const TodoComponent = () => {
             <li><code>useStore(TodoStore)</code> creates a new instance of <code>TodoStore</code> scoped to this component</li>
             <li>The store instance is wrapped with a <code>Proxy</code> that detects property mutations</li>
             <li>When <code>todos</code> or <code>currentTodo</code> changes, React automatically re-renders the component</li>
-            <li>Store properties can be mutated directly (<code>store.currentTodo = ...</code>) or via methods like <code>addTodo()</code></li>
+            <li>
+                Store properties can be mutated directly (<code>store.currentTodo = ...</code>) or via methods like
+                <code>addTodo()</code>
+            </li>
         </ol>
 
         <blockquote>
@@ -115,3 +118,5 @@ export const App = () => (
         </p>
     </DocContent>
 );
+
+export const FirstComponentScreen = (): JSX.Element => content;

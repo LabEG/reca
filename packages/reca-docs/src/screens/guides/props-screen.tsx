@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const PropsScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Passing Props to Stores</h1>
         <p>
@@ -90,7 +90,7 @@ export class SearchStore extends AutoStore<ISearchProps> {
     }
 }`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             You don&apos;t usually need props in the constructor. Prefer using lifecycle methods
             like <code>activate(props)</code> and <code>propsUpdate(props)</code> to access props.
         </Alert>
@@ -146,3 +146,5 @@ const App = () => {
 };`}</code></pre>
     </DocContent>
 );
+
+export const PropsScreen = (): JSX.Element => content;

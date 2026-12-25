@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const LifecycleScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Lifecycle Methods</h1>
         <p>
@@ -141,7 +141,7 @@ export class UserStore extends AutoStore<IUserPageProps> {
     }
 }`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             All lifecycle methods receive the component&apos;s <code>props</code> as an argument.
             Type the props by providing a generic: <code>AutoStore&lt;IMyProps&gt;</code>.
         </Alert>
@@ -165,3 +165,5 @@ export class UserStore extends AutoStore<IUserPageProps> {
         </table>
     </DocContent>
 );
+
+export const LifecycleScreen = (): JSX.Element => content;

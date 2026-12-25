@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const BestPracticesScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Best Practices</h1>
         <p>
@@ -92,7 +92,7 @@ class UserRepository {
 
         <h2>AutoStore vs Store</h2>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             Use <code>AutoStore</code> by default. Switch to <code>Store</code> only when
             you need fine-grained control over re-renders.
         </Alert>
@@ -201,3 +201,5 @@ const result = await service.getAll();
 expect(result).toEqual([]);`}</code></pre>
     </DocContent>
 );
+
+export const BestPracticesScreen = (): JSX.Element => content;

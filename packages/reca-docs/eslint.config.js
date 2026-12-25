@@ -1,19 +1,12 @@
-/* eslint-disable no-underscore-dangle */
-import {dirname} from "path";
-import {fileURLToPath} from "url";
-import {FlatCompat} from "@eslint/eslintrc";
-import rootStyles from "./../../eslint.config.js";
+import labegStyle from "@labeg/code-style";
+import nextPlugin from "@next/eslint-plugin-next";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-    baseDirectory: __dirname
-});
-
-const eslintConfig = [
-    ...compat.extends("next/core-web-vitals", "next/typescript"),
-    ...rootStyles
+export default [
+    ...labegStyle,
+    nextPlugin.configs["core-web-vitals"],
+    {
+        rules: {
+            // Override here
+        }
+    }
 ];
-
-export default eslintConfig;

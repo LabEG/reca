@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const MochaTestingScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Testing with Mocha</h1>
         <p>
@@ -204,3 +204,5 @@ npx mocha tests/stores/todo.spec.ts
 npx mocha --watch`}</code></pre>
     </DocContent>
 );
+
+export const MochaTestingScreen = (): JSX.Element => content;

@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const HooksApiScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Hooks API</h1>
         <p>
@@ -101,7 +101,7 @@ const DataPage = async () => {
             <li><code>useEffect(fn)</code> — calls <code>update()</code> and <code>afterUpdate()</code> on subsequent renders</li>
         </ul>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             The store&apos;s <code>setRedrawFunction()</code> is called with a React state setter,
             so calling <code>redraw()</code> from the store triggers a React re-render.
         </Alert>
@@ -186,3 +186,5 @@ const MyComponent = (props: IMyProps) => {
         </table>
     </DocContent>
 );
+
+export const HooksApiScreen = (): JSX.Element => content;

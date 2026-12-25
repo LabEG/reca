@@ -1,7 +1,7 @@
-import type {Metadata, Viewport} from "next";
 import "./globals.css";
-import {type JSX} from "react";
-import {ThemeRegistry} from "../src/components/theme-registry/theme-registry.js";
+import type { Metadata, Viewport } from "next";
+import type { JSX } from "react";
+import { ThemeRegistry } from "../src/components/theme-registry/theme-registry.js";
 
 export const viewport: Viewport = {
     width: "device-width",
@@ -17,7 +17,7 @@ interface IRootLayout {
     readonly children: React.ReactNode;
 }
 
-const RootLayout = ({children}: IRootLayout): JSX.Element => (
+const RootLayout = ({ children }: IRootLayout): JSX.Element => (
     <html lang="en">
         <body>
             <ThemeRegistry>

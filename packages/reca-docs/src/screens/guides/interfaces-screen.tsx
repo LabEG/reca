@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const InterfacesScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Programming to Interfaces</h1>
         <p>
@@ -57,7 +57,7 @@ export class AuthService implements IAuthService {
     public isAuthenticated(): boolean { return this.token !== null; }
 }`}</code></pre>
 
-        <Alert severity="warning" sx={{my: 2}}>
+        <Alert severity="warning" sx={{ my: 2 }}>
             TypeScript interfaces are erased at runtime. To use interface-based DI, you need
             to use abstract classes or injection tokens that persist at runtime.
         </Alert>
@@ -127,3 +127,5 @@ export class MockAuthService extends IAuthService {
         </ul>
     </DocContent>
 );
+
+export const InterfacesScreen = (): JSX.Element => content;

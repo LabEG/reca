@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const JestTestingScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Testing with Jest</h1>
         <p>
@@ -118,7 +118,7 @@ describe("LoginStore", () => {
     });
 });`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             Because ReCA uses constructor injection, you can pass mock objects directly
             without any special DI setup in tests.
         </Alert>
@@ -198,3 +198,5 @@ describe("TodoComponent", () => {
 });`}</code></pre>
     </DocContent>
 );
+
+export const JestTestingScreen = (): JSX.Element => content;

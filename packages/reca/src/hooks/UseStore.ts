@@ -1,7 +1,8 @@
+/* eslint-disable @eslint-react/rules-of-hooks */
 /* eslint-disable react-hooks/rules-of-hooks */
-import type {Store} from "../stores/Store.js";
-import {useClientStore} from "./UseClientStore.js";
-import {useServerStore} from "./UseServerStore.js";
+import type { Store } from "../stores/Store.js";
+import { useClientStore } from "./UseClientStore.js";
+import { useServerStore } from "./UseServerStore.js";
 
 /**
  * Todo: add DI here

@@ -1,6 +1,6 @@
 import styled from "@emotion/styled";
 
-export const DocArticle = styled("article")`
+export const docArticle = styled("article")`
     line-height: 1.8;
     color: #333;
     width: 100%;

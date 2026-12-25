@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const StoreApiScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Store API</h1>
         <p>
@@ -13,7 +13,7 @@ export const StoreApiScreen = (): JSX.Element => (
         </p>
 
         <h2>Import</h2>
-        <pre><code>{`import { Store } from "reca";`}</code></pre>
+        <pre><code>{"import { Store } from \"reca\";"}</code></pre>
 
         <h2>Class Definition</h2>
         <pre><code>{`abstract class Store {
@@ -142,3 +142,5 @@ const Counter = () => {
 };`}</code></pre>
     </DocContent>
 );
+
+export const StoreApiScreen = (): JSX.Element => content;

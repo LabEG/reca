@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const AutoStoreBasicsScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>AutoStore Basics</h1>
         <p>
@@ -99,7 +99,7 @@ export const ProfileCard = () => {
     }
 }`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             AutoStore uses a <code>Proxy</code> under the hood. Any property mutation — including
             array methods, nested object changes, and direct assignments — will trigger a re-render.
         </Alert>
@@ -124,3 +124,5 @@ export const ProfileCard = () => {
 }`}</code></pre>
     </DocContent>
 );
+
+export const AutoStoreBasicsScreen = (): JSX.Element => content;

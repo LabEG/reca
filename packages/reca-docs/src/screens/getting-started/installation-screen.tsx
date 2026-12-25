@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const InstallationScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Installation</h1>
         <p>
@@ -38,7 +38,7 @@ ReactDOM.createRoot(
     document.getElementById("root")!
 ).render(<App />);`}</code></pre>
 
-        <Alert severity="warning" sx={{mb: 3}}>
+        <Alert severity="warning" sx={{ mb: 3 }}>
             The <code>reflect-metadata</code> import must come before any other imports in your
             application entry point. This is required for Dependency Injection to function correctly.
         </Alert>
@@ -91,3 +91,5 @@ export default function App({ Component, pageProps }: AppProps) {
 }`}</code></pre>
     </DocContent>
 );
+
+export const InstallationScreen = (): JSX.Element => content;

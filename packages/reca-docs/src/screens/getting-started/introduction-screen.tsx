@@ -1,13 +1,13 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert, Chip, Stack} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert, Chip, Stack } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const IntroductionScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Introduction</h1>
-        <Stack direction="row" spacing={1} sx={{mb: 3}}>
+        <Stack direction="row" spacing={1} sx={{ mb: 3 }}>
             <Chip label="~1KB" color="primary" size="small" variant="outlined" />
             <Chip label="TypeScript" size="small" variant="outlined" />
             <Chip label="MIT License" size="small" variant="outlined" />
@@ -20,14 +20,17 @@ export const IntroductionScreen = (): JSX.Element => (
             business logic.
         </p>
 
-        <Alert severity="info" sx={{mb: 3}}>
+        <Alert severity="info" sx={{ mb: 3 }}>
             ReCA is only ~1KB minified — one of the smallest state management libraries available,
             yet it provides built-in Dependency Injection, Clean Architecture support, and SSR compatibility.
         </Alert>
 
         <h2>Key Features</h2>
         <ul>
-            <li><strong>Microstores</strong> — each component gets its own store instance, so state changes don&apos;t affect unrelated components</li>
+            <li>
+                <strong>Microstores</strong> — each component gets its own store instance, so state changes don&apos;t affect
+                unrelated components
+            </li>
             <li><strong>Direct Function Calls</strong> — call store methods directly instead of dispatching actions</li>
             <li><strong>Zero Boilerplate</strong> — no actions, reducers, or dispatchers needed</li>
             <li><strong>Dependency Injection</strong> — built-in DI for testability and modularity</li>
@@ -100,3 +103,5 @@ const Counter = () => {
 };`}</code></pre>
     </DocContent>
 );
+
+export const IntroductionScreen = (): JSX.Element => content;

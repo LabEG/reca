@@ -1,6 +1,6 @@
-import {type JSX} from "react";
-import {Shell} from "../../../src/components/shell/shell.js";
-import {SsrScreen} from "../../../src/screens/guides/ssr-screen.js";
+import type { JSX } from "react";
+import { Shell } from "../../../src/components/shell/shell.js";
+import { SsrScreen } from "../../../src/screens/guides/ssr-screen.js";
 
 const Page = (): JSX.Element => (
     <Shell>

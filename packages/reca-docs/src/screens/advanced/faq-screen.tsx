@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const FaqScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>FAQ</h1>
 
@@ -126,7 +126,7 @@ this.items = [...this.items, newItem];`}</code></pre>
         <p>
             And import <code>reflect-metadata</code> at your application entry point:
         </p>
-        <pre><code>{`import "reflect-metadata";`}</code></pre>
+        <pre><code>{"import \"reflect-metadata\";"}</code></pre>
 
         <h3>Can I use a different DI container?</h3>
         <p>
@@ -186,3 +186,5 @@ export class MyStore extends AutoStore<IMyProps> {
         </p>
     </DocContent>
 );
+
+export const FaqScreen = (): JSX.Element => content;

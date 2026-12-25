@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import {Store} from "./Store.js";
+import { Store } from "./Store.js";
 
 export class AutoStore<T extends object = object> extends Store<T> {
 
@@ -58,13 +58,16 @@ export class AutoStore<T extends object = object> extends Store<T> {
      * Wrap methods, inject redraw
      */
     protected injectMethods (): void {
-        const methods: (string | symbol)[] = Reflect.ownKeys(Object.getPrototypeOf(this) as object);
+        const prototype = Reflect.getPrototypeOf(this);
+        if (prototype === null) {
+            return;
+        }
 
-        for (const method of methods) {
-            const isNotAuto = Reflect.getMetadata("reca:notAuto", this, method) as unknown;
+        for (const method of Reflect.ownKeys(prototype)) {
+            const methodFunction: unknown = Object.getOwnPropertyDescriptor(prototype, method)?.value;
+            const isNotAuto: unknown = Reflect.getMetadata("reca:notAuto", this, method);
 
-            if (!this.dontObserveProperties.includes(method) || isNotAuto !== true) {
-                const methodFunction = Reflect.get(this, method) as (...params: unknown[]) => unknown;
+            if (typeof methodFunction === "function" && (!this.dontObserveProperties.includes(method) || isNotAuto !== true)) {
                 const isNotRedraw = Reflect.getMetadata("reca:notRedraw", this, method) as unknown;
 
                 Reflect.set(
@@ -75,7 +78,7 @@ export class AutoStore<T extends object = object> extends Store<T> {
                             this.redraw(); // Before method because in method can be error, how stop flow
                         }
 
-                        const maybePromise = methodFunction.apply(this, [...params]);
+                        const maybePromise: unknown = Reflect.apply(methodFunction, this, params);
 
                         if (maybePromise instanceof Promise) {
                             return maybePromise

@@ -1,11 +1,11 @@
 "use client";
 
-import {type JSX, type ReactNode} from "react";
+import type { JSX, ReactNode } from "react";
 
 interface IProps {
     readonly children: ReactNode;
 }
 
-export const StyledComponentsRegistry = ({children}: IProps): JSX.Element => (
+export const StyledComponentsRegistry = ({ children }: IProps): JSX.Element => (
     <>{children}</>
 );

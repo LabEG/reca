@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const ServicesScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Services</h1>
         <p>
@@ -91,7 +91,7 @@ export class LoginStore extends AutoStore {
     }
 }`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             ReCA resolves dependencies using <code>reflect-metadata</code>. Make sure
             <code>emitDecoratorMetadata</code> and <code>experimentalDecorators</code> are
             enabled in your <code>tsconfig.json</code>.
@@ -129,3 +129,5 @@ export class UserService {
         </ul>
     </DocContent>
 );
+
+export const ServicesScreen = (): JSX.Element => content;

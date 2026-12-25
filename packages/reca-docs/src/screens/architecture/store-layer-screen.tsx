@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const StoreLayerScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Store Layer</h1>
         <p>
@@ -206,3 +206,5 @@ export class TimerStore extends AutoStore {
         </p>
     </DocContent>
 );
+
+export const StoreLayerScreen = (): JSX.Element => content;

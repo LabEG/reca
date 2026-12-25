@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const TodoApplicationScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Todo Application</h1>
         <p>
@@ -176,3 +176,5 @@ export const TodoApp = () => {
         </ul>
     </DocContent>
 );
+
+export const TodoApplicationScreen = (): JSX.Element => content;

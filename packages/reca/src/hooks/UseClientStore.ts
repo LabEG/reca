@@ -1,96 +1,53 @@
-/* eslint-disable react-hooks/exhaustive-deps */
-/* eslint-disable max-lines-per-function */
-
-import type {ClassConstructor} from "first-di/dist/typings/class-constructor.js";
 import * as React from "react";
-import {config} from "../config.js";
-import type {Store} from "../stores/Store.js";
+import type { ClassConstructor } from "first-di/dist/typings/class-constructor.js";
+import type { Store } from "../stores/Store.js";
+import { createStore } from "./UseServerStore.js";
 
-/**
- * Todo: add DI here
- *
- * @param store
- * @param props
- * @returns
- */
 export const useClientStore = <P extends object, T extends Store<P>>(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    store: new (...params: any[]) => T,
+    storeClass: ClassConstructor<T>,
     props?: P
 ): T => {
-    // Render function
-    const [, setSeed] = React.useState(0);
+    const [, redraw] = React.useReducer((version: number) => version + 1, 0);
+    const [binding] = React.useState(() => {
+        const instance = createStore(storeClass, props);
+        instance.setRedrawFunction(redraw);
 
-    // Constructor
-    let isInit = false;
-    // eslint-disable-next-line react-hooks/immutability
-    const [stateStore] = React.useState(() => {
-        // eslint-disable-next-line react-hooks/immutability
-        isInit = true;
+        const store: Store = instance;
+        let previousProps: object | null = null;
 
-        // Resolve dependencies
-        const constructorParams: unknown[] = Reflect
-            .getMetadata("design:paramtypes", store) as ([] | null) ?? [];
-
-        const resolvedParams = constructorParams.map((param: unknown) => {
-            if (typeof param === "function" && "prototype" in param) { // Check is class
-                if (param.prototype === Object.prototype) { // Typescript interface in props (props: P)
-                    return props;
+        return {
+            instance,
+            mount (): () => void {
+                store.activate(props ?? {});
+                return (): void => store.dispose(props ?? {});
+            },
+            beforeRender (nextProps: object): boolean {
+                store.isDrawTime = true;
+                if (previousProps === null) {
+                    return false;
                 }
-
-                // True class
-                return config.di.resolver(param as ClassConstructor<object>);
+                store.update(nextProps);
+                if (previousProps !== nextProps) {
+                    store.propsUpdate(nextProps);
+                }
+                return true;
+            },
+            afterRender (nextProps: object, isUpdate: boolean): void {
+                previousProps = nextProps;
+                if (isUpdate) {
+                    store.afterUpdate(nextProps);
+                }
+                store.isDrawTime = false;
             }
-
-            // Else props object
-            return props;
-        });
-
-        // eslint-disable-next-line new-cap
-        const resolvedStore = new store(...resolvedParams);
-
-        resolvedStore.setRedrawFunction(() => {
-            setSeed(Math.random());
-        });
-
-        return resolvedStore;
+        };
     });
 
-    // eslint-disable-next-line react-hooks/immutability
-    stateStore.isDrawTime = true;
-
-    // Activate and Dispose(Destructor) methods
+    const currentProps = props ?? {};
+    const isUpdate = binding.beforeRender(currentProps);
+    React.useEffect(() => binding.mount(), [binding]);
     React.useEffect(() => {
-        stateStore.activate(props ?? {} as P);
-
-        return () => stateStore.dispose(props ?? {} as P);
-    }, []);
-
-    // Update method
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
-    if (!isInit) {
-        stateStore.update(props ?? {} as P);
-    }
-
-    // PropsUpdate method
-    React.useMemo(
-        () => {
-            if (!isInit) {
-                stateStore.propsUpdate(props ?? {} as P);
-            }
-        },
-        [props ?? {}]
-    );
-
-    // AfterUpdate method
-    React.useEffect(() => {
-        if (!isInit) {
-            stateStore.afterUpdate(props ?? {} as P);
-        }
-
-        // eslint-disable-next-line react-hooks/immutability
-        stateStore.isDrawTime = false;
+        binding.afterRender(currentProps, isUpdate);
     });
 
-    return stateStore;
+    return binding.instance;
 };

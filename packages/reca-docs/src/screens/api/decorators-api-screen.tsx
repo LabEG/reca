@@ -1,9 +1,9 @@
 "use client";
 
-import {type JSX} from "react";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const DecoratorsApiScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Decorators API</h1>
         <p>
@@ -18,7 +18,7 @@ export const DecoratorsApiScreen = (): JSX.Element => (
         </p>
 
         <h3>Import</h3>
-        <pre><code>{`import { NotRedraw } from "reca";`}</code></pre>
+        <pre><code>{"import { NotRedraw } from \"reca\";"}</code></pre>
 
         <h3>Usage</h3>
         <pre><code>{`import { AutoStore, NotRedraw } from "reca";
@@ -72,7 +72,7 @@ export class PollingStore extends AutoStore {
         </p>
 
         <h3>Import</h3>
-        <pre><code>{`import { NotAuto } from "reca";`}</code></pre>
+        <pre><code>{"import { NotAuto } from \"reca\";"}</code></pre>
 
         <h3>Usage</h3>
         <pre><code>{`import { AutoStore, NotAuto } from "reca";
@@ -153,3 +153,5 @@ export class StreamStore extends AutoStore {
 }`}</code></pre>
     </DocContent>
 );
+
+export const DecoratorsApiScreen = (): JSX.Element => content;

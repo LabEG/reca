@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const MigrationScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Migration Guide</h1>
         <p>
@@ -64,7 +64,7 @@ const TodoList = () => {
     );
 };`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             ReCA eliminates actions, reducers, action creators, and selectors.
             State and logic live together in the store — one class per feature.
         </Alert>
@@ -200,3 +200,5 @@ const TodoList = () => {
         </table>
     </DocContent>
 );
+
+export const MigrationScreen = (): JSX.Element => content;

@@ -1,10 +1,10 @@
 "use client";
 
-import {type JSX} from "react";
-import {Alert} from "@mui/material";
-import {DocContent} from "../../components/doc-content/doc-content.js";
+import { Alert } from "@mui/material";
+import { DocContent } from "../../components/doc-content/doc-content.js";
+import type { JSX } from "react";
 
-export const ManualStoreScreen = (): JSX.Element => (
+const content = (
     <DocContent>
         <h1>Manual Store</h1>
         <p>
@@ -12,7 +12,7 @@ export const ManualStoreScreen = (): JSX.Element => (
             reactive proxy: any assignment or method call automatically schedules a
             re-render via <code>requestAnimationFrame</code>. This is great for most
             UI work, but sometimes you need a store that <strong>never re-renders on
-            its own</strong> — where you decide the exact moment the component updates.
+                its own</strong> — where you decide the exact moment the component updates.
             That is exactly what the base <code>Store</code> class provides.
         </p>
 
@@ -47,7 +47,7 @@ export class PriceStore extends Store {
     }
 }`}</code></pre>
 
-        <Alert severity="info" sx={{my: 2}}>
+        <Alert severity="info" sx={{ my: 2 }}>
             <code>redraw()</code> schedules a re-render via <code>requestAnimationFrame</code>.{" "}
             <code>forceRedraw()</code> is synchronous — use it when you need the DOM updated
             immediately (e.g., in tests or right before measuring layout).
@@ -246,11 +246,22 @@ this.forceRedraw();`}</code></pre>
 
         <h2>Summary</h2>
         <ul>
-            <li>Use <code>Store</code> when you need state that is <strong>internal</strong> (never shown) alongside state that is visible</li>
+            <li>
+                Use <code>Store</code> when you need state that is <strong>internal</strong> (never shown) alongside state that
+                is visible
+            </li>
             <li>Call <code>this.redraw()</code> only when the visible state is ready — not on every internal change</li>
             <li>Ideal for high-frequency events where re-rendering on every update would be wasteful (scroll, WebSocket, sensors)</li>
-            <li>Use custom timers (<code>setTimeout</code>, <code>setInterval</code>) for debounce / throttle logic instead of relying on RAF alone</li>
-            <li>All lifecycle methods (<code>activate</code>, <code>update</code>, <code>dispose</code>) work exactly the same as in <code>AutoStore</code></li>
+            <li>
+                Use custom timers (<code>setTimeout</code>, <code>setInterval</code>) for debounce / throttle logic instead of
+                relying on RAF alone
+            </li>
+            <li>
+                All lifecycle methods (<code>activate</code>, <code>update</code>, <code>dispose</code>) work exactly the same
+                as in <code>AutoStore</code>
+            </li>
         </ul>
     </DocContent>
 );
+
+export const ManualStoreScreen = (): JSX.Element => content;
