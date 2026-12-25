@@ -7,10 +7,13 @@
   "scripts": {
     "build": "npm run clean && tsc --project tsconfig.build.json && node ./dist/index.js",
     "clean": "rimraf ./dist",
-    "lint": "eslint --fix ./src/",
-    "test": "node --import ./register-ts-node.js --test --test-reporter=spec --test-reporter-destination=stdout \"tests/**/*.spec.tsx\"",
-    "test-watch": "node --watch --import ./register-ts-node.js --test --test-reporter=spec --test-reporter-destination=stdout \"tests/**/*.spec.tsx\"",
-    "coverage": "node --import ./register-ts-node.js --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.spec.tsx\"",
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix .",
+    "typecheck": "tsc --noEmit --project tsconfig.json",
+    "test": "node --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.spec.{ts,tsx}\"",
+    "test-watch": "node --watch --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.spec.{ts,tsx}\"",
+    "precoverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\"",
+    "coverage": "node --import ./register-typescript.js --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.spec.{ts,tsx}\"",
     "prepublishOnly": "npm run test && npm run build"
   },
   "keywords": [
@@ -41,7 +44,6 @@
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",
-    "@swc/core": "^1.16.32",
     "@types/chai": "^5.2.3",
     "@types/react": "^19.3.4",
     "@types/node": "^26.6.12",
@@ -52,7 +54,6 @@
     "react-dom": "^19.3.1",
     "reflect-metadata": "^0.2.2",
     "rimraf": "^6.1.6",
-    "ts-node": "^10.9.2",
     "typescript": "^7.1.2"
   }
 }

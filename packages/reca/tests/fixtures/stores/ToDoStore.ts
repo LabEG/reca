@@ -1,5 +1,5 @@
-import {Store} from "../../../src/index.js";
-import type {FormEvent} from "react";
+import type { InputEvent } from "react";
+import { Store } from "../../../src/index.js";
 
 export class ToDoStore extends Store {
 
@@ -17,7 +17,7 @@ export class ToDoStore extends Store {
         this.redraw();
     }
 
-    public handleCurrentEdit (event: FormEvent<HTMLInputElement>): void {
+    public handleCurrentEdit (event: InputEvent<HTMLInputElement>): void {
         this.currentTodo = event.currentTarget.value;
         this.redraw();
     }

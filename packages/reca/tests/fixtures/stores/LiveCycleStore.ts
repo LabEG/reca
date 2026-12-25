@@ -1,4 +1,4 @@
-import {reflection, Store} from "../../../src/index.js";
+import { Store, reflection } from "../../../src/index.js";
 
 export interface ILiveCycleStoreProps {
     onLivecycleChange: (val: string) => void;

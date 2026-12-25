@@ -1,6 +1,6 @@
-import {useStore} from "../../../src/index.js";
-import type {ILiveCycleStoreProps} from "../stores/LiveCycleStore";
-import {LiveCycleStore} from "../stores/LiveCycleStore";
+import { type ILiveCycleStoreProps, LiveCycleStore } from "../stores/LiveCycleStore.js";
+import type { JSX } from "react";
+import { useStore } from "../../../src/index.js";
 
 export const TestStoreComponent = (props: ILiveCycleStoreProps): JSX.Element => {
     const store = useStore(LiveCycleStore, props);

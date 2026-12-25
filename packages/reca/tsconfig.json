@@ -5,7 +5,6 @@
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true,
     "noEmit": true,
-    "allowImportingTsExtensions": true,
     "rootDir": ".",
     "types": ["node"],
     "lib": ["es2020", "dom"]
@@ -13,11 +12,5 @@
   "include": [
     "./src/**/*",
     "./tests/**/*"
-  ],
-    "ts-node": {
-        "esm": true,
-        "swc": true,
-        "experimentalResolver": true,
-        "experimentalSpecifierResolution": "node"
-    }
+  ]
 }

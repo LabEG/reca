@@ -4,8 +4,6 @@ import labegStyle from "@labeg/code-style";
 export default [
     ...labegStyle,
     {
-        rules: {
-            // add rules here
-        }
+        ignores: ["**/node_modules/**", "**/dist/**", "**/.next/**", "**/out/**"]
     }
 ];

@@ -4,8 +4,17 @@ import rootStyles from "./../../eslint.config.js";
 export default [
     ...rootStyles,
     {
+        files: ["**/*.{ts,tsx}"],
         rules: {
-            // add rules here
+            "@typescript-eslint/no-floating-promises": [
+                "error",
+                {
+                    allowForKnownSafeCalls: [
+                        { from: "package", name: "describe", package: "node:test" },
+                        { from: "package", name: "it", package: "node:test" }
+                    ]
+                }
+            ]
         }
     }
 ];

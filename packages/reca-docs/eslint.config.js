@@ -1,12 +1,10 @@
-import labegStyle from "@labeg/code-style";
 import nextPlugin from "@next/eslint-plugin-next";
+import rootStyles from "../../eslint.config.js";
 
 export default [
-    ...labegStyle,
+    ...rootStyles,
     nextPlugin.configs["core-web-vitals"],
     {
-        rules: {
-            // Override here
-        }
+        ignores: ["next-env.d.ts"]
     }
 ];

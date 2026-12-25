@@ -1,4 +1,4 @@
-import {reflection} from "first-di";
+import { reflection } from "first-di";
 
 @reflection
 export class TestDIService {

@@ -5,11 +5,14 @@
   "private": "true",
   "scripts": {
     "build": "npm run build -w packages/reca",
-    "lint": "npm run lint -w packages/reca",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "lint": "npm run lint --workspaces",
+    "lint:fix": "npm run lint:fix --workspaces",
     "release": "cliff-jumper -n reca -p . --tag-template \"v{{new-version}}\" && npm run sync-version && npm run sync-changelog",
     "sync-version": "node scripts/sync-version.js",
     "sync-changelog": "node scripts/sync-changelog.js",
-    "test": "npm run lint -w packages/reca",
+    "test": "npm test -w packages/reca",
+    "typecheck": "npm run typecheck -w packages/reca",
     "upgrade": "ncu -u -ws --root && rimraf -g -v **/node_modules **/package-lock.json && npm i",
     "prepare": "husky"
   },

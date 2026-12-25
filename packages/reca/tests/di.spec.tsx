@@ -1,8 +1,8 @@
-import {TesDIComponent} from "./fixtures/components/TestDIComponent.js";
-import {TestDIWithPropsComponent} from "./fixtures/components/TestDIWithPropsComponent.js";
-import {render} from "@testing-library/react";
-import {expect} from "chai";
-import {describe, it} from "node:test";
+import { describe, it } from "node:test";
+import { TesDIComponent } from "./fixtures/components/TestDIComponent.js";
+import { TestDIWithPropsComponent } from "./fixtures/components/TestDIWithPropsComponent.js";
+import { expect } from "chai";
+import { render } from "@testing-library/react";
 
 describe("Dependency injection must work", () => {
     it("di must resolve dependencies", () => {

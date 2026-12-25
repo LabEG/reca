@@ -1,7 +1,7 @@
-import {reflection} from "first-di";
-import {AutoStore} from "../../../src/index.js";
-import {SpaceXCompanyInfo} from "../models/SpaceXCompanyInfo.js";
-import {SpaceXService} from "../services/SpaceXService.js";
+import { AutoStore } from "../../../src/index.js";
+import { SpaceXCompanyInfo } from "../models/SpaceXCompanyInfo.js";
+import { SpaceXService } from "../services/SpaceXService.js";
+import { reflection } from "first-di";
 
 @reflection
 export class SpaceXStore extends AutoStore {
@@ -13,7 +13,7 @@ export class SpaceXStore extends AutoStore {
     }
 
     public activate (): void {
-        this.fetchCompanyInfo();
+        void this.fetchCompanyInfo();
     }
 
     private async fetchCompanyInfo (): Promise<void> {

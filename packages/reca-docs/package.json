@@ -7,7 +7,8 @@
     "dev": "next dev --turbopack",
     "start": "next start",
     "build": "next build",
-    "lint": "eslint --fix ./app/ ./src/"
+    "lint": "eslint .",
+    "lint:fix": "eslint --fix ."
   },
   "dependencies": {
     "@emotion/react": "^11.14.0",

@@ -1,6 +1,6 @@
-import {JSX} from "react/jsx-runtime";
-import {useStore} from "../../../src/index.js";
-import {SpaceXStore} from "../stores/SpaceXStore.js";
+import type { JSX } from "react";
+import { SpaceXStore } from "../stores/SpaceXStore.js";
+import { useStore } from "../../../src/index.js";
 
 export const SpaceXComponent = (): JSX.Element => {
     const store = useStore(SpaceXStore);

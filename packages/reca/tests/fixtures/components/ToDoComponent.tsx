@@ -1,10 +1,6 @@
-/* eslint-disable react/no-array-index-key */
-/* eslint-disable react/jsx-no-bind */
-/* eslint-disable @typescript-eslint/unbound-method */
-/* eslint-disable react/jsx-key */
-
-import {useStore} from "../../../src/index.js";
-import {ToDoAutoStore} from "../stores/ToDoAutoStore.js";
+import type { JSX } from "react";
+import { ToDoAutoStore } from "../stores/ToDoAutoStore.js";
+import { useStore } from "../../../src/index.js";
 
 export const ToDoComponent = (): JSX.Element => {
     const store = useStore(ToDoAutoStore);
@@ -16,9 +12,9 @@ export const ToDoComponent = (): JSX.Element => {
                     store.todos.map((todo, index) => (
                         <div
                             className="todo"
-                            key={index}
+                            key={todo.id}
                         >
-                            {todo}
+                            {todo.text}
 
                             <button
                                 className="todo-delete"
@@ -34,12 +30,12 @@ export const ToDoComponent = (): JSX.Element => {
 
             <div className="todos-input">
                 <input
-                    onInput={store.handleCurrentEdit}
+                    onInput={(event): void => store.handleCurrentEdit(event)}
                     value={store.currentTodo}
                 />
 
                 <button
-                    onClick={store.handleAddTodo}
+                    onClick={(): void => store.handleAddTodo()}
                     type="button"
                 >
                     add
