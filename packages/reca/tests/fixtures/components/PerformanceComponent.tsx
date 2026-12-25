@@ -2,6 +2,6 @@ import { ToDoAutoStore } from "../stores/ToDoAutoStore.js";
 import { ToDoStore } from "../stores/ToDoStore.js";
 import { useStore } from "../../../src/index.js";
 
-export const StoreComponent = (): string => useStore(ToDoStore).currentTodo;
+export const StoreComponent = (): number => useStore(ToDoStore).todos.length;
 
-export const AutoStoreComponent = (): string => useStore(ToDoAutoStore).currentTodo;
+export const AutoStoreComponent = (): number => useStore(ToDoAutoStore).todos.length;

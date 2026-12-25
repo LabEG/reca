@@ -17,39 +17,41 @@ export class AutoStore<T extends object = object> extends Store<T> {
 
         // Properties
         "isDrawTime",
-        "dontOverrideMethods",
+        "dontObserveProperties",
         "redrawFunction"
 
     ];
 
     public constructor () {
         super();
-        this.injectProperties();
         this.injectMethods();
+        // Subclass fields are initialized only after super() returns.
+        queueMicrotask(() => this.injectProperties());
     }
 
     /**
      * Replace properties by getters and setters, inject redraw
      */
     protected injectProperties (): void {
-        const properties: (string | symbol)[] = Reflect.ownKeys(this);
-
-        for (const property of properties) {
-            const isNotAuto = Reflect.getMetadata("reca:notAuto", this, property) as unknown;
-            if (!this.dontObserveProperties.includes(property) && isNotAuto !== true) {
-                let propValue = Reflect.get(this, property) as unknown;
-
-                Object.defineProperty(
-                    this,
-                    property,
-                    {
-                        get: () => propValue,
-                        set: (value: unknown) => {
-                            propValue = value;
+        for (const property of Reflect.ownKeys(this)) {
+            const descriptor = Object.getOwnPropertyDescriptor(this, property);
+            if (
+                descriptor?.configurable === true &&
+                descriptor.writable === true &&
+                typeof descriptor.value !== "function" &&
+                !this.dontObserveProperties.includes(property) &&
+                Reflect.getMetadata("reca:notAuto", this, property) !== true
+            ) {
+                let current: unknown = descriptor.value;
+                Object.defineProperty(this, property, {
+                    get: () => current,
+                    set: (value: unknown) => {
+                        if (!Object.is(current, value)) {
+                            current = value;
                             this.redraw();
                         }
                     }
-                );
+                });
             }
         }
     }
@@ -67,7 +69,11 @@ export class AutoStore<T extends object = object> extends Store<T> {
             const methodFunction: unknown = Object.getOwnPropertyDescriptor(prototype, method)?.value;
             const isNotAuto: unknown = Reflect.getMetadata("reca:notAuto", this, method);
 
-            if (typeof methodFunction === "function" && (!this.dontObserveProperties.includes(method) || isNotAuto !== true)) {
+            if (
+                typeof methodFunction === "function" &&
+                !this.dontObserveProperties.includes(method) &&
+                isNotAuto !== true
+            ) {
                 const isNotRedraw = Reflect.getMetadata("reca:notRedraw", this, method) as unknown;
 
                 Reflect.set(

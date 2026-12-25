@@ -3,6 +3,8 @@
 
 import { config } from "../config.js";
 
+const noRedraw = (): void => void 0;
+
 export class Store<T extends object = object> {
 
     /**
@@ -11,9 +13,15 @@ export class Store<T extends object = object> {
      */
     public isDrawTime: boolean = true;
 
+    protected redrawFunction: () => void = noRedraw;
+
+    #pendingFrame: number | null = null;
+
     /**
      * Method for override in nested store.
-     * Run after first rendering component in DOM.
+     * Called after mount in the browser or explicitly by useStoreAsync on the server.
+     * Guard browser-only operations with typeof window !== "undefined".
+     * Start asynchronous work in a separate method. React does not await this hook.
      *
      * @description
      * Encapsulate:
@@ -28,70 +36,39 @@ export class Store<T extends object = object> {
     }
 
     /**
-     * Method for override in nested store.
-     * Run before second and others time of rendering component in DOM.
-     *
-     * @description
-     * Encapsulate:
-     * if (!isInit) {
-     *     stateStore.update(props);
-     * }
+     * Render phase after the initial mount. Keep computations pure: React may
+     * retry or abandon this render without calling afterUpdate.
      */
     public update (props: T): void {
         // Override
     }
 
     /**
-     * Method for override in nested store.
-     * Run only if props changed.
-     * Run before second and others time of rendering component in DOM.
-     *
-     * @description
-     * Encapsulate:
-     * useMemo(
-     *     () => {
-     *         stateStore.propsUpdate(props);
-     *     },
-     *     [props]
-     * );
+     * Render phase when props differ by reference from the last commit.
+     * Keep side effects in afterUpdate, not here.
      */
     public propsUpdate (props: T): void {
         // Override
     }
 
     /**
-     * Method for override in nested store.
-     * Run after second and others time of rendering component in DOM.
-     *
-     * @description
-     * Encapsulate:
-     * useEffect(() => {
-     *     if (!isInit) {
-     *         stateStore.afterUpdate(props);
-     *     }
-     * });
+     * Run side effects after a client update commits, not during render.
      */
     public afterUpdate (props: T): void {
         // Override
     }
 
     /**
-     * Method for override in nested store.
-     * Run after second and others rendering component in DOM.
-     *
-     * @description
-     * Encapsulate:
-     * useEffect(() => {
-     *     stateStore.activate(props);
-     *
-     *     return () => stateStore.dispose(props);
-     * }, []);
+     * Release client resources using the same props passed to activate, even
+     * after props change. StrictMode may activate the same instance again.
      */
     public dispose (props: T): void {
         // Override
     }
 
-    public setRedrawFunction (updateFunction: () => void): void {
+    /** Omit the callback to disconnect the view and cancel its pending update. */
+    public setRedrawFunction (updateFunction: () => void = noRedraw): void {
+        this.cancelPendingFrame();
         this.redrawFunction = updateFunction;
     }
 
@@ -99,12 +76,15 @@ export class Store<T extends object = object> {
      * Update view on next requestAnimationFrame
      */
     public redraw (): void {
-        if (this.isDrawTime) {
+        if (this.isDrawTime || this.#pendingFrame !== null || this.redrawFunction === noRedraw) {
             return;
         }
 
         if (config.isBrowser) {
-            requestAnimationFrame(() => this.redrawFunction());
+            this.#pendingFrame = requestAnimationFrame(() => {
+                this.#pendingFrame = null;
+                this.redrawFunction();
+            });
         } else {
             // SSR don't use redraw, its for unit tests
             this.redrawFunction();
@@ -115,9 +95,15 @@ export class Store<T extends object = object> {
      * Update view component immediately
      */
     public forceRedraw (): void {
+        this.cancelPendingFrame();
         this.redrawFunction();
     }
 
-    protected redrawFunction: () => void = () => void 0;
+    private cancelPendingFrame (): void {
+        if (this.#pendingFrame !== null) {
+            cancelAnimationFrame(this.#pendingFrame);
+            this.#pendingFrame = null;
+        }
+    }
 
 }

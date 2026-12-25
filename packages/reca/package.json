@@ -5,6 +5,7 @@
   "main": "dist/index.js",
   "type": "module",
   "scripts": {
+    "bench": "node --expose-gc --import ./register-typescript.js benchmarks/compare.js",
     "build": "npm run clean && tsc --project tsconfig.build.json && node ./dist/index.js",
     "clean": "rimraf ./dist",
     "lint": "eslint .",

@@ -4,6 +4,7 @@
   "type": "module",
   "private": "true",
   "scripts": {
+    "bench": "npm run bench -w packages/reca --",
     "build": "npm run build -w packages/reca",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "lint": "npm run lint --workspaces",

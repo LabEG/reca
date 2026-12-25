@@ -1,9 +1,13 @@
 import "reflect-metadata";
-import "global-jsdom/register";
 import { API, ModuleKind, formatDiagnostics } from "typescript/sync";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { registerHooks } from "node:module";
+
+// Node runs each spec in its own process. SSR specs install a DOM only for hydration.
+if (!process.argv[1]?.endsWith(".ssr.spec.tsx")) {
+    await import("global-jsdom/register");
+}
 
 const ts = new API();
 process.once("exit", () => ts.close());

@@ -12,8 +12,11 @@ export const createStore = <P extends object, T extends Store<P>>(
 ): T => {
     const metadata: unknown = Reflect.getMetadata("design:paramtypes", storeClass);
     const constructorParams: unknown[] = Array.isArray(metadata) ? metadata : [];
+
     // TypeScript emits Object for props interfaces rather than a DI constructor.
-    const resolvedParams = constructorParams.map((param) => (isDependency(param) ? config.di.resolver(param) : props));
+    const resolvedParams = constructorParams.map((param) => (
+        isDependency(param) ? config.di.resolver(param) : props
+    ));
 
     return Reflect.construct(storeClass, resolvedParams);
 };
