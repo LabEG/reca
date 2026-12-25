@@ -1,4 +1,4 @@
-import type { ClassConstructor } from "first-di/dist/typings/class-constructor.js";
+import type { ClassConstructor } from "first-di";
 import type { Store } from "../stores/Store.js";
 import { config } from "../config.js";
 
@@ -10,7 +10,9 @@ export const createStore = <P extends object, T extends Store<P>>(
     storeClass: ClassConstructor<T>,
     props?: P
 ): T => {
-    const metadata: unknown = Reflect.getMetadata("design:paramtypes", storeClass);
+    // Only legacy constructor injection needs the optional reflect-metadata API.
+    const reflection = Reflect as typeof Reflect & { getMetadata?: (key: string, target: object) => unknown };
+    const metadata = reflection.getMetadata?.("design:paramtypes", storeClass);
     const constructorParams: unknown[] = Array.isArray(metadata) ? metadata : [];
 
     // TypeScript emits Object for props interfaces rather than a DI constructor.

@@ -1,7 +1,6 @@
 /* eslint-disable max-classes-per-file */
 
-import type { ClassConstructor } from "first-di/dist/typings/class-constructor.js";
-import { resolve } from "first-di";
+import { type ClassConstructor, resolve } from "first-di";
 
 const runtime: Record<string, unknown> & { process?: { versions?: { node?: string } } } = globalThis;
 

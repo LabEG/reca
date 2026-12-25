@@ -29,7 +29,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: 'latest'
+          node-version: '26.x'
           registry-url: https://registry.npmjs.org/
           cache: 'npm'
 
@@ -44,11 +44,17 @@ jobs:
       - name: Lint, typecheck, test and build
         run: npm run check
 
+      - name: Check workspace versions before the release bump
+        run: npm run check:versions
+
       - name: Create release
         run: npm run release
+
+      - name: Verify release versions and test the exact npm archive
+        run: npm run check:package -- "$RUNNER_TEMP/reca.tgz"
 
       - name: Push changes and tags
         run: git push && git push --tags
 
       - name: Publish to NPM
-        run: npm publish --provenance --access public -w packages/reca
+        run: npm publish "$RUNNER_TEMP/reca.tgz" --provenance --access public

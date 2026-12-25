@@ -51,24 +51,31 @@ Created at the intersection of Functional style and OOP technologies. It is base
 ### Using npm
 
 ```bash
-npm install reca reflect-metadata
+npm install reca
 ```
 
 ### Using yarn
 
 ```bash
-yarn add reca reflect-metadata
+yarn add reca
 ```
 
 ### Using pnpm
 
 ```bash
-pnpm add reca reflect-metadata
+pnpm add reca
 ```
 
-### Setup
+### Decorators
 
-After installation, import `reflect-metadata` at the entry point of your application (e.g., `index.tsx` or `main.tsx`):
+`@notAuto()` and `@notRedraw()` support both standard decorators in TypeScript 5+ and legacy decorators
+(`experimentalDecorators: true`). Neither decorator requires `emitDecoratorMetadata` or an import of `reflect-metadata`.
+
+### Optional constructor injection
+
+For automatic constructor injection through `first-di` and `@reflection`, install `reflect-metadata` and enable
+both `experimentalDecorators` and `emitDecoratorMetadata` in `tsconfig.json`. Standard decorators do not emit
+`design:paramtypes`. Import the polyfill before loading decorated classes in each application entry point:
 
 ```typescript
 import "reflect-metadata";
@@ -79,7 +86,7 @@ import { App } from "./App";
 ReactDOM.createRoot(document.getElementById("root")!).render(<App />);
 ```
 
-> **Note:** The `reflect-metadata` package is required for dependency injection functionality. Make sure to import it before any other imports in your application entry point.
+> **Upgrading:** ReCA no longer imports the polyfill for you. If you rely on constructor injection, add the import explicitly.
 
 ## Examples
 

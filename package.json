@@ -2,11 +2,16 @@
   "name": "reca-workspace",
   "version": "2.13.5",
   "type": "module",
-  "private": "true",
+  "private": true,
+  "engines": {
+    "node": "^24.15.0 || ^26.0.0"
+  },
   "scripts": {
     "bench": "npm run bench -w packages/reca --",
     "build": "npm run build -w packages/reca",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "check:versions": "node scripts/sync-version.js --check",
+    "check:package": "npm run check:versions && npm run build && node scripts/check-package.mjs",
     "lint": "npm run lint --workspaces",
     "lint:fix": "npm run lint:fix --workspaces",
     "release": "cliff-jumper -n reca -p . --tag-template \"v{{new-version}}\" && npm run sync-version && npm run sync-changelog",
@@ -18,9 +23,8 @@
     "prepare": "husky"
   },
   "lint-staged": {
-    "./src/**/*.(ts|tsx|js|jsx)": [
-      "eslint --fix"
-    ]
+    "packages/reca/**/*.{js,cjs,mjs,jsx,ts,tsx}": "npm exec -w packages/reca -- eslint --fix --no-warn-ignored",
+    "packages/reca-docs/**/*.{js,cjs,mjs,jsx,ts,tsx}": "npm exec -w packages/reca-docs -- eslint --fix --no-warn-ignored"
   },
   "workspaces": [
     "packages/*"

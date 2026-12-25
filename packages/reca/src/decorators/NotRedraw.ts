@@ -1,6 +1,13 @@
-export const notRedraw = (): MethodDecorator => (
+export const silentMethods = new WeakSet();
+
+type StandardDecorator = (value: object, context: ClassMethodDecoratorContext) => void;
+
+export const notRedraw = (): MethodDecorator & StandardDecorator => (
     target: object,
-    propertyKey: string | symbol
+    context: string | symbol | ClassMethodDecoratorContext
 ): void => {
-    Reflect.defineMetadata("reca:notRedraw", true, target, propertyKey);
+    const method: unknown = typeof context === "object" ? target : Object.getOwnPropertyDescriptor(target, context)?.value;
+    if (typeof method === "function") {
+        silentMethods.add(method);
+    }
 };

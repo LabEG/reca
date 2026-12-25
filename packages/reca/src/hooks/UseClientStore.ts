@@ -1,5 +1,5 @@
-import * as React from "react";
-import type { ClassConstructor } from "first-di/dist/typings/class-constructor.js";
+import type { ClassConstructor } from "first-di";
+import React from "react";
 import type { Store } from "../stores/Store.js";
 import { createStore } from "./UseServerStore.js";
 

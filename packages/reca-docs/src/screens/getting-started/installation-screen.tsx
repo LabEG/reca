@@ -8,24 +8,25 @@ const content = (
     <DocContent>
         <h1>Installation</h1>
         <p>
-            ReCA requires <code>reflect-metadata</code> as a peer dependency for its Dependency
-            Injection functionality. Install both packages using your preferred package manager.
+            ReCA stores and their <code>@notAuto()</code> and <code>@notRedraw()</code> decorators
+            work without importing <code>reflect-metadata</code>.
         </p>
 
         <h2>Package Managers</h2>
 
         <h3>npm</h3>
-        <pre><code>{"npm install reca reflect-metadata"}</code></pre>
+        <pre><code>{"npm install reca"}</code></pre>
 
         <h3>yarn</h3>
-        <pre><code>{"yarn add reca reflect-metadata"}</code></pre>
+        <pre><code>{"yarn add reca"}</code></pre>
 
         <h3>pnpm</h3>
-        <pre><code>{"pnpm add reca reflect-metadata"}</code></pre>
+        <pre><code>{"pnpm add reca"}</code></pre>
 
-        <h2>Setup</h2>
+        <h2>Optional Constructor Injection</h2>
         <p>
-            After installation, import <code>reflect-metadata</code> at the entry point of your
+            For automatic constructor injection with <code>first-di</code>, install
+            and import <code>reflect-metadata</code> at the entry point of your
             application (e.g., <code>index.tsx</code> or <code>main.tsx</code>):
         </p>
 
@@ -45,8 +46,8 @@ ReactDOM.createRoot(
 
         <h2>TypeScript Configuration</h2>
         <p>
-            To use decorators and reflection metadata, ensure your <code>tsconfig.json</code> includes
-            the following compiler options:
+            Only automatic constructor injection requires these legacy TypeScript options.
+            Standard decorators do not emit <code>design:paramtypes</code>.
         </p>
 
         <pre><code>{`{
@@ -63,7 +64,7 @@ ReactDOM.createRoot(
             <li><strong>reflect-metadata</strong> — required for Dependency Injection</li>
         </ul>
 
-        <h2>Next.js Setup</h2>
+        <h2>Next.js Setup for Constructor Injection</h2>
 
         <h3>App Router</h3>
         <p>

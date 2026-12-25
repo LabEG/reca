@@ -142,15 +142,10 @@ export class StreamStore extends AutoStore {
 
         <h2>TypeScript Configuration</h2>
         <p>
-            Both decorators require the following <code>tsconfig.json</code> settings:
+            Both decorators support standard TypeScript 5+ decorators and legacy mode
+            (<code>experimentalDecorators: true</code>). Neither requires <code>reflect-metadata</code>
+            or <code>emitDecoratorMetadata</code>.
         </p>
-
-        <pre><code>{`{
-    "compilerOptions": {
-        "experimentalDecorators": true,
-        "emitDecoratorMetadata": true
-    }
-}`}</code></pre>
     </DocContent>
 );
 

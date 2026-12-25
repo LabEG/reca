@@ -1,28 +1,33 @@
-import {readFileSync, writeFileSync} from "fs";
-import {fileURLToPath} from "url";
-import {dirname, join} from "path";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-const fileName = fileURLToPath(import.meta.url);
-const dirName = dirname(fileName);
-const rootDir = join(dirName, "..");
+const root = join(import.meta.dirname, "..");
+const check = process.argv.includes("--check");
+const read = (file) => JSON.parse(readFileSync(join(root, file), "utf8"));
+const { version } = read("package.json");
+const lock = read("package-lock.json");
 
-// Read root package.json
-const rootPackagePath = join(rootDir, "package.json");
-const rootPackage = JSON.parse(readFileSync(rootPackagePath, "utf-8"));
-const {version} = rootPackage;
+const sync = (manifest, name) => {
+    if (check && manifest.version !== version) {
+        throw new Error(`${name}: expected ${version}, got ${manifest.version}. Run npm run sync-version.`);
+    }
+    manifest.version = version;
+};
 
-// List of workspace packages to sync version to
-const packages = ["packages/reca", "packages/reca-docs"];
+const save = (file, data) => {
+    if (!check) {
+        writeFileSync(join(root, file), `${JSON.stringify(data, null, 2)}\n`);
+    }
+};
 
-// Update each package.json with the root version
-for (const pkg of packages) {
-    const packagePath = join(rootDir, pkg, "package.json");
-    const pkgJson = JSON.parse(readFileSync(packagePath, "utf-8"));
-    pkgJson.version = version;
-    writeFileSync(packagePath, `${JSON.stringify(pkgJson, null, 2)}\n`, "utf-8");
-    // eslint-disable-next-line no-console
-    console.log(`✓ Updated ${pkg}/package.json to version ${version}`);
+sync(lock, "package-lock.json");
+sync(lock.packages[""], "package-lock.json (root)");
+for (const workspace of ["packages/reca", "packages/reca-docs"]) {
+    const file = `${workspace}/package.json`;
+    const manifest = read(file);
+    sync(manifest, file);
+    sync(lock.packages[workspace], `package-lock.json (${workspace})`);
+    save(file, manifest);
 }
-
-// eslint-disable-next-line no-console
-console.log(`\n✓ All packages synced to version ${version}\n`);
+save("package-lock.json", lock);
+process.stdout.write(`Workspace versions: ${version}\n`);

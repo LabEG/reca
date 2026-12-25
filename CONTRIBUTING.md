@@ -43,8 +43,8 @@ Enhancement suggestions are welcome! Please provide:
 
 ### Prerequisites
 
-- Node.js (latest LTS version recommended)
-- npm or pnpm
+- Node.js 24.15+ (24.x) or 26.x for the workspace tools and test runner.
+- npm with the shared `package-lock.json`. The full suite uses React 19; PR checks also exercise `useStore` with React 16.8, 17 and 18.
 
 ### Setup Steps
 
@@ -54,13 +54,10 @@ git clone https://github.com/YOUR_USERNAME/reca.git
 cd reca
 
 # Install dependencies
-npm install
+npm ci
 
-# Build packages
-npm run build
-
-# Run tests
-npm test
+# Lint both packages, type-check, test and build the library
+npm run check
 ```
 
 ## Coding Standards
