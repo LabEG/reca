@@ -30,41 +30,41 @@ const MyComponent = (props: IMyProps) => {
 
         <h2>useClientStore</h2>
         <p>
-            The client-side hook provides full React lifecycle integration:
+            This internal implementation of <code>useStore</code> provides full React lifecycle integration:
         </p>
         <ul>
             <li><code>useState</code> — creates and persists the store instance</li>
-            <li><code>useEffect([], ...)</code> — calls <code>activate()</code> on mount, <code>dispose()</code> on unmount</li>
-            <li><code>useMemo</code> — calls <code>propsUpdate()</code> when props change</li>
-            <li><code>useEffect</code> — calls <code>update()</code> and <code>afterUpdate()</code> on re-renders</li>
+            <li><code>useEffect(fn, [])</code> calls <code>activate()</code> on mount, <code>dispose()</code> on unmount</li>
+            <li>Subsequent renders call <code>update()</code> and, if the props reference changed, <code>propsUpdate()</code></li>
+            <li><code>useEffect</code> calls <code>afterUpdate()</code> after an update commits</li>
         </ul>
 
-        <pre><code>{`import { useClientStore } from "reca";
+        <pre><code>{`import { useStore } from "reca";
 
-// Explicit client-side store creation
+// In the browser
 const MyClientComponent = (props: IMyProps) => {
-    const store = useClientStore(MyStore, props);
+    const store = useStore(MyStore, props);
     return <div>{store.data}</div>;
 };`}</code></pre>
 
         <h2>useServerStore</h2>
         <p>
-            The server-side hook is simpler — no React hooks, no lifecycle.
+            The internal server implementation of <code>useStore</code> runs without React hooks or lifecycle methods.
             It creates a store instance, resolves dependencies via DI, and returns it immediately:
         </p>
 
-        <pre><code>{`import { useServerStore } from "reca";
+        <pre><code>{`import { useStore } from "reca";
 
-// Explicit server-side store creation (for Server Components)
+// During server rendering
 const MyServerComponent = (props: IMyProps) => {
-    const store = useServerStore(MyStore, props);
+    const store = useStore(MyStore, props);
     return <div>{store.data}</div>;
 };`}</code></pre>
 
         <Alert severity="warning" sx={{ my: 2 }}>
-            On the server, lifecycle methods (<code>activate</code>, <code>dispose</code>,
+            With <code>useStore</code> on the server, lifecycle methods (<code>activate</code>, <code>dispose</code>,
             <code>update</code>, etc.) are <strong>not called</strong>. Only the constructor
-            runs. Use <code>activate()</code> for data fetching only on the client.
+            runs. For hydration, pass the same initial data to the server and client renders.
         </Alert>
 
         <h2>Next.js App Router</h2>
@@ -90,13 +90,13 @@ export const InteractiveWidget = () => {
 
         <h2>useStoreAsync</h2>
         <p>
-            For server-side data loading with async initialization,
-            use <code>useStoreAsync</code>:
+            On the server, <code>useStoreAsync</code> calls <code>activate(props)</code> synchronously.
+            It does not wait for requests started there or call <code>dispose()</code>:
         </p>
 
         <pre><code>{`import { useStoreAsync } from "reca";
 
-// Awaits store creation — useful in Server Components
+// Data must already be available; activation does not await background work.
 const DataPage = async (props: IPageProps) => {
     const store = await useStoreAsync(DataStore, props);
     return <div>{store.data}</div>;
@@ -121,21 +121,21 @@ const DataPage = async (props: IPageProps) => {
                 </tr>
                 <tr>
                     <td><code>useClientStore</code></td>
-                    <td>Client only</td>
+                    <td>Client only (internal)</td>
                     <td>Full</td>
                     <td>Interactive components</td>
                 </tr>
                 <tr>
                     <td><code>useServerStore</code></td>
-                    <td>Server only</td>
+                    <td>Server only (internal)</td>
                     <td>None</td>
                     <td>Server Components</td>
                 </tr>
                 <tr>
                     <td><code>useStoreAsync</code></td>
                     <td>Auto-detect</td>
-                    <td>Full (client) / None (server)</td>
-                    <td>Async initialization</td>
+                    <td>Full (client) / activate only (server)</td>
+                    <td>Server activation</td>
                 </tr>
             </tbody>
         </table>

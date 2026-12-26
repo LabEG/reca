@@ -53,11 +53,12 @@ const content = (
             </thead>
             <tbody>
                 <tr><td>Bundle Size</td><td>~1KB</td><td>~1KB</td><td>~16KB</td><td>~8KB</td></tr>
+                <tr><td>State updates</td><td>Methods / fields</td><td>set</td><td>Observables</td><td>Dispatched actions</td></tr>
                 <tr><td>Boilerplate</td><td>Minimal</td><td>Minimal</td><td>Medium</td><td>Heavy</td></tr>
                 <tr><td>TypeScript</td><td>Built-in</td><td>Good</td><td>Good</td><td>Good</td></tr>
                 <tr><td>Dependency Injection</td><td>Built-in</td><td>Manual</td><td>Manual</td><td>Manual</td></tr>
                 <tr><td>Clean Architecture</td><td>Native</td><td>Limited</td><td>Requires setup</td><td>Requires setup</td></tr>
-                <tr><td>Microstores</td><td>Yes</td><td>Yes</td><td>Yes</td><td>No (monostore)</td></tr>
+                <tr><td>Microstores</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Single store recommended</td></tr>
                 <tr><td>SSR</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
                 <tr><td>Async Actions</td><td>Native</td><td>Native</td><td>Native</td><td>Requires middleware</td></tr>
             </tbody>

@@ -16,7 +16,7 @@ const content = (
         <h2>Lifecycle Diagram</h2>
         <p>The following sequence shows when each method is called:</p>
         <pre><code>{`Component mounts
-  └─ activate(props)         ← called once after first render
+  └─ activate(props)         ← after mount
 
 Component re-renders
   ├─ update(props)           ← every re-render (except first)
@@ -28,16 +28,17 @@ Component unmounts
 
         <h2>activate(props)</h2>
         <p>
-            Called <strong>once</strong> after the component first renders to the DOM.
+            Called <strong>after mount</strong>. In development, StrictMode can repeat setup and cleanup.
             Equivalent to <code>useEffect(() =&gt; &#123;...&#125;, [])</code>.
             Use it for initial data loading, subscriptions, and setup.
         </p>
-        <pre><code>{`import { AutoStore } from "reca";
+        <pre><code>{`import { AutoStore, reflection } from "reca";
 
 interface IUserPageProps {
     readonly userId: number;
 }
 
+@reflection
 export class UserStore extends AutoStore<IUserPageProps> {
     public user: IUser | null = null;
     public isLoading: boolean = true;
@@ -47,7 +48,7 @@ export class UserStore extends AutoStore<IUserPageProps> {
     }
 
     public activate(props: IUserPageProps): void {
-        this.loadUser(props.userId);
+        void this.loadUser(props.userId).catch(console.error);
     }
 
     private async loadUser(id: number): Promise<void> {
@@ -73,21 +74,30 @@ export class UserStore extends AutoStore<IUserPageProps> {
 
         <h2>propsUpdate(props)</h2>
         <p>
-            Called <strong>only when props change</strong> (shallow comparison).
-            Equivalent to <code>useMemo(() =&gt; &#123;...&#125;, [props])</code>.
-            Use it to react to prop changes from the parent component.
+            Called during a subsequent render <strong>only when the props reference changes</strong>.
+            React can abandon a render. For side effects like fetching a new product, compare IDs in
+            <code> afterUpdate()</code> instead.
         </p>
-        <pre><code>{`export class ProductStore extends AutoStore<IProductProps> {
+        <pre><code>{`@reflection
+export class ProductStore extends AutoStore<IProductProps> {
     public product: IProduct | null = null;
     public isLoading: boolean = false;
+    #productId?: number;
 
     constructor(private readonly productService: ProductService) {
         super();
     }
 
-    public propsUpdate(props: IProductProps): void {
-        // Re-fetch when productId prop changes
-        this.loadProduct(props.productId);
+    public activate(props: IProductProps): void {
+        this.#productId = props.productId;
+        void this.loadProduct(props.productId).catch(console.error);
+    }
+
+    public afterUpdate(props: IProductProps): void {
+        if (this.#productId !== props.productId) {
+            this.#productId = props.productId;
+            void this.loadProduct(props.productId).catch(console.error);
+        }
     }
 
     private async loadProduct(id: number): Promise<void> {
@@ -118,7 +128,7 @@ export class UserStore extends AutoStore<IUserPageProps> {
 
         <h2>dispose(props)</h2>
         <p>
-            Called when the component <strong>unmounts</strong>.
+            Called when the component <strong>unmounts</strong>, with the props passed to the corresponding activation.
             Equivalent to the cleanup function in <code>useEffect(() =&gt; &#123; return () =&gt; &#123;...&#125; &#125;, [])</code>.
             Use it to clear timers, close connections, and unsubscribe.
         </p>
@@ -131,7 +141,7 @@ export class UserStore extends AutoStore<IUserPageProps> {
     public activate(): void {
         this.socket = new WebSocket("wss://api.example.com/ws");
         this.socket.onmessage = (event) => {
-            this.messages.push(JSON.parse(event.data));
+            this.messages = [...this.messages, JSON.parse(event.data)];
         };
     }
 
@@ -158,7 +168,7 @@ export class UserStore extends AutoStore<IUserPageProps> {
             <tbody>
                 <tr><td><code>activate(props)</code></td><td><code>useEffect(fn, [])</code></td><td>After first render</td></tr>
                 <tr><td><code>update(props)</code></td><td>Render body</td><td>Every re-render (not first)</td></tr>
-                <tr><td><code>propsUpdate(props)</code></td><td><code>useMemo(fn, [props])</code></td><td>When props change</td></tr>
+                <tr><td><code>propsUpdate(props)</code></td><td>Render body</td><td>When the props reference changes</td></tr>
                 <tr><td><code>afterUpdate(props)</code></td><td><code>useEffect(fn)</code></td><td>After DOM update (not first)</td></tr>
                 <tr><td><code>dispose(props)</code></td><td><code>useEffect cleanup</code></td><td>On unmount</td></tr>
             </tbody>

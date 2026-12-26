@@ -21,7 +21,7 @@ npm install --save-dev @testing-library/react @testing-library/jest-dom`}</code>
         <pre><code>{`export default {
     preset: "ts-jest",
     testEnvironment: "jsdom",
-    setupFilesAfterSetup: ["reflect-metadata"],
+    setupFiles: ["reflect-metadata"], // Only for constructor injection
 };`}</code></pre>
 
         <h2>Unit Testing a Store</h2>

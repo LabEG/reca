@@ -110,11 +110,13 @@ export class RxStore extends Store {
 }`;
 
 export const stockTicker = `// stores/stock-ticker.store.ts
+import { reflection } from "reca";
 import { RxStore } from "../lib/rx-store";
 import { interval } from "rxjs";
 import { switchMap } from "rxjs/operators";
 import { StockService } from "../services/stock.service";
 
+@reflection
 export class StockTickerStore extends RxStore {
     price  = 0;
     symbol = "AAPL";

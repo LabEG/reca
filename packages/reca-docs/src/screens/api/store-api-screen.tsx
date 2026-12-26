@@ -8,7 +8,7 @@ const content = (
         <h1>Store API</h1>
         <p>
             <code>Store</code> is the manual-control store base class. Unlike <code>AutoStore</code>,
-            it requires explicit calls to <code>emitChange()</code> to trigger re-renders.
+            it requires explicit calls to <code>redraw()</code> to request re-renders.
             Use it when you need fine-grained control over rendering performance.
         </p>
 
@@ -16,10 +16,14 @@ const content = (
         <pre><code>{"import { Store } from \"reca\";"}</code></pre>
 
         <h2>Class Definition</h2>
-        <pre><code>{`abstract class Store {
-    protected emitChange(): void;
-    protected init?(): void | Promise<void>;
-    protected dispose?(): void;
+        <pre><code>{`declare class Store<T extends object = object> {
+    redraw(): void;
+    forceRedraw(): void;
+    activate(props: T): void;
+    update(props: T): void;
+    propsUpdate(props: T): void;
+    afterUpdate(props: T): void;
+    dispose(props: T): void;
 }`}</code></pre>
 
         <h2>Methods</h2>
@@ -32,15 +36,15 @@ const content = (
             </thead>
             <tbody>
                 <tr>
-                    <td><code>emitChange()</code></td>
+                    <td><code>redraw()</code></td>
                     <td>Manually triggers a component re-render. Must be called after state changes.</td>
                 </tr>
                 <tr>
-                    <td><code>init()</code></td>
-                    <td>Called when the component mounts. Can be async.</td>
+                    <td><code>activate(props)</code></td>
+                    <td>Runs synchronously after mount. Start async work in a separate method.</td>
                 </tr>
                 <tr>
-                    <td><code>dispose()</code></td>
+                    <td><code>dispose(props)</code></td>
                     <td>Called when the component unmounts.</td>
                 </tr>
             </tbody>
@@ -54,12 +58,12 @@ export class CounterStore extends Store {
 
     public increment(): void {
         this.count++;
-        this.emitChange(); // Required!
+        this.redraw(); // Required!
     }
 
     public decrement(): void {
         this.count--;
-        this.emitChange(); // Required!
+        this.redraw(); // Required!
     }
 }`}</code></pre>
 
@@ -80,7 +84,7 @@ export class CounterStore extends Store {
         this.lastName = "";
         this.email = "";
         this.phone = "";
-        this.emitChange(); // One re-render for four changes
+        this.redraw(); // One re-render for four changes
     }
 
     public populateFromProfile(profile: IProfile): void {
@@ -88,7 +92,7 @@ export class CounterStore extends Store {
         this.lastName = profile.lastName;
         this.email = profile.email;
         this.phone = profile.phone;
-        this.emitChange(); // One re-render
+        this.redraw(); // One re-render
     }
 }`}</code></pre>
 
@@ -101,7 +105,7 @@ export class CounterStore extends Store {
     public async loadItems(): Promise<void> {
         this.isLoading = true;
         this.error = null;
-        this.emitChange();
+        this.redraw();
 
         try {
             const response = await fetch("/api/items");
@@ -110,7 +114,7 @@ export class CounterStore extends Store {
             this.error = e.message;
         } finally {
             this.isLoading = false;
-            this.emitChange();
+            this.redraw();
         }
     }
 }`}</code></pre>
@@ -120,7 +124,7 @@ export class CounterStore extends Store {
             <li><strong>High-frequency updates</strong> — e.g., real-time data, animations, or frequent polling</li>
             <li><strong>Batch mutations</strong> — when you update many properties at once and want a single render</li>
             <li><strong>Explicit control</strong> — when you want to control exactly when the UI updates</li>
-            <li><strong>Performance-critical paths</strong> — when you need to avoid proxy overhead</li>
+            <li><strong>Performance-critical paths</strong> — when you need to avoid automatic method wrappers and setters</li>
         </ul>
 
         <h2>Usage with useStore</h2>
@@ -136,7 +140,7 @@ const Counter = () => {
     return (
         <div>
             <span>{store.count}</span>
-            <button onClick={store.increment}>+</button>
+            <button onClick={() => store.increment()}>+</button>
         </div>
     );
 };`}</code></pre>

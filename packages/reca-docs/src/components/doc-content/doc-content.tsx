@@ -3,6 +3,7 @@
 import { type JSX, useEffect, useRef } from "react";
 import { docArticle as DocArticle } from "./doc-content.styles.js";
 import Prism from "./prism.js";
+import { anchorHeadings } from "../../search.js";
 
 const detectLanguage = (code: string): string => {
     const trimmed = code.trim();
@@ -53,6 +54,11 @@ export const DocContent = ({ children }: IDocContent): JSX.Element => {
         });
 
         Prism.highlightAllUnder(ref.current);
+        anchorHeadings(ref.current);
+        const id = window.location.hash.slice(1);
+        if (id) {
+            document.getElementById(id)?.scrollIntoView();
+        }
     }, [children]);
 
     return <DocArticle ref={ref}>{children}</DocArticle>;

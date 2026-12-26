@@ -21,7 +21,10 @@ const content = (
             one through the DI container:
         </p>
 
-        <pre><code>{`// 1. Repository — data access
+        <pre><code>{`import "reflect-metadata";
+import { AutoStore, reflection, useStore } from "reca";
+
+// 1. Repository — data access
 export class UserRepository {
     public async getById(id: number): Promise<IUser> {
         const res = await fetch(\`/api/users/\${id}\`);
@@ -30,6 +33,7 @@ export class UserRepository {
 }
 
 // 2. Service — depends on Repository
+@reflection
 export class UserService {
     constructor(private readonly userRepo: UserRepository) {}
 
@@ -39,6 +43,7 @@ export class UserService {
 }
 
 // 3. Store — depends on Service
+@reflection
 export class UserStore extends AutoStore {
     public user: IUser | null = null;
 
@@ -46,7 +51,11 @@ export class UserStore extends AutoStore {
         super();
     }
 
-    public async activate(): Promise<void> {
+    public activate(): void {
+        void this.loadUser().catch(console.error);
+    }
+
+    private async loadUser(): Promise<void> {
         this.user = await this.userService.getUser(1);
     }
 }
@@ -71,13 +80,14 @@ const UserProfile = () => {
                 If the parameter type is <code>Object</code> (i.e., a TypeScript interface) — inject <strong>props</strong> from
                 the component
             </li>
-            <li>Otherwise — inject <strong>props</strong></li>
+            <li>Without constructor metadata, no arguments are injected.</li>
         </ol>
 
         <pre><code>{`interface IProductProps {
     readonly productId: number;
 }
 
+@reflection
 export class ProductStore extends AutoStore<IProductProps> {
 
     constructor(
@@ -96,10 +106,12 @@ export class ProductStore extends AutoStore<IProductProps> {
         </p>
 
         <pre><code>{`// Both stores get the SAME AuthService instance
+@reflection
 class LoginStore extends AutoStore {
     constructor(private readonly auth: AuthService) { super(); }
 }
 
+@reflection
 class ProfileStore extends AutoStore {
     constructor(private readonly auth: AuthService) { super(); }
 }`}</code></pre>
@@ -111,18 +123,22 @@ class ProfileStore extends AutoStore {
 
         <pre><code>{`class ApiConfig { /* base URL, headers */ }
 
+@reflection
 class HttpClient {
     constructor(private readonly config: ApiConfig) {}
 }
 
+@reflection
 class UserRepository {
     constructor(private readonly http: HttpClient) {}
 }
 
+@reflection
 class UserService {
     constructor(private readonly userRepo: UserRepository) {}
 }
 
+@reflection
 class UserStore extends AutoStore {
     constructor(private readonly userService: UserService) {
         super();
@@ -165,11 +181,13 @@ export class AuthService extends IAuthService {
 }
 
 // Register the mapping (with first-di)
-import { reflection } from "reca";
+import { AutoStore, reflection } from "reca";
+import { override } from "first-di";
 
-reflection.set(IAuthService, AuthService);
+override(IAuthService, AuthService);
 
 // Now any store depending on IAuthService gets AuthService
+@reflection
 class LoginStore extends AutoStore {
     constructor(private readonly auth: IAuthService) {
         super();

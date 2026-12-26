@@ -122,7 +122,7 @@ class UserRepository {
 
 // ✅ service — validation and business rules only (no React)
 class UserService {
-    constructor(repo) { this.repo = repo; }
+    constructor(repo = new UserRepository()) { this.repo = repo; }
 
     async getUser()  { return this.repo.getCurrent(); }
     async save(data) {
@@ -149,9 +149,13 @@ class UserProfileStore extends AutoStore {
     errors     = {};
     successMsg = "";
 
-    constructor(userService) { super(); this.userService = userService; }
+    constructor(userService = new UserService()) { super(); this.userService = userService; }
 
-    async activate() {
+    activate() {
+        void this.loadUser().catch(console.error);
+    }
+
+    async loadUser() {
         this.user = await this.userService.getUser();
     }
 

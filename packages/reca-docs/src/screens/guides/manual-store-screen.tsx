@@ -8,8 +8,8 @@ const content = (
     <DocContent>
         <h1>Manual Store</h1>
         <p>
-            <code>AutoStore</code> wraps every public property and every method with a
-            reactive proxy: any assignment or method call automatically schedules a
+            <code>AutoStore</code> installs setters and wraps methods. Changing an observed
+            root property or calling a wrapped method automatically schedules a
             re-render via <code>requestAnimationFrame</code>. This is great for most
             UI work, but sometimes you need a store that <strong>never re-renders on
                 its own</strong> — where you decide the exact moment the component updates.
@@ -18,13 +18,13 @@ const content = (
 
         <h2>The Key Difference</h2>
         <p>
-            With <code>AutoStore</code>, internal state and visible state are the same
-            thing — every change is immediately scheduled for rendering. With{" "}
+            With <code>AutoStore</code>, changes to observed fields request an update
+            even if the UI does not display those fields. With{" "}
             <code>Store</code>, you can freely update internal properties without
             touching the UI, and call <code>this.redraw()</code> only when the data is
             truly ready to be shown:
         </p>
-        <pre><code>{`// AutoStore — every property set schedules a re-render
+        <pre><code>{`// AutoStore: a wrapped method requests a re-render
 export class PriceStore extends AutoStore {
     price = 0;
 
@@ -110,9 +110,10 @@ export const AppHeader = () => {
             <code>setTimeout</code>:
         </p>
         <pre><code>{`// stores/search.store.ts
-import { Store } from "reca";
+import { Store, reflection } from "reca";
 import { SearchService } from "../services/search.service";
 
+@reflection
 export class SearchStore extends Store {
     results: string[] = [];
     isLoading = false;

@@ -140,8 +140,8 @@ export class ProductListScreenStore extends AutoStore {
         super();
     }
 
-    async activate() {
-        await this.fetchProducts();
+    activate(): void {
+        void this.fetchProducts();
     }
 
     async fetchProducts() {

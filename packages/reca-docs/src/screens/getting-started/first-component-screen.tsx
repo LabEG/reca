@@ -87,8 +87,8 @@ export const TodoComponent = () => {
         <h2>How It Works</h2>
         <ol>
             <li><code>useStore(TodoStore)</code> creates a new instance of <code>TodoStore</code> scoped to this component</li>
-            <li>The store instance is wrapped with a <code>Proxy</code> that detects property mutations</li>
-            <li>When <code>todos</code> or <code>currentTodo</code> changes, React automatically re-renders the component</li>
+            <li>AutoStore wraps methods immediately and installs root property setters in a microtask</li>
+            <li>Changing <code>currentTodo</code> or calling a wrapped method like <code>addTodo()</code> requests an update</li>
             <li>
                 Store properties can be mutated directly (<code>store.currentTodo = ...</code>) or via methods like
                 <code>addTodo()</code>

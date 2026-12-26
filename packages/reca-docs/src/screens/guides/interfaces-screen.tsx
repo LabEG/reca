@@ -82,9 +82,14 @@ export class AuthService extends IAuthService {
 }
 
 // stores/login.store.ts
-import { AutoStore } from "reca";
+import { AutoStore, reflection } from "reca";
+import { override } from "first-di";
+import { AuthService } from "../services/auth.service";
 import { IAuthService } from "../interfaces/auth.service";
 
+override(IAuthService, AuthService);
+
+@reflection
 export class LoginStore extends AutoStore {
     constructor(private readonly authService: IAuthService) {
         super();

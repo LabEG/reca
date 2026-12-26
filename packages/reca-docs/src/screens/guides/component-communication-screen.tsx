@@ -92,10 +92,11 @@ export class UserEventService {
 
         <h3>Step 3 — Sender Store (Profile)</h3>
         <pre><code>{`// stores/profile.store.ts
-import { AutoStore } from "reca";
+import { AutoStore, reflection } from "reca";
 import { UserEventService } from "../services/user-event.service";
 import { UserEvent } from "../events/user-events";
 
+@reflection
 export class ProfileStore extends AutoStore {
     public name: string = "";
 
@@ -111,10 +112,11 @@ export class ProfileStore extends AutoStore {
 
         <h3>Step 4 — Receiver Store (Header)</h3>
         <pre><code>{`// stores/header.store.ts
-import { AutoStore, notAuto } from "reca";
+import { AutoStore, reflection } from "reca";
 import { UserEventService } from "../services/user-event.service";
 import { UserEvent } from "../events/user-events";
 
+@reflection
 export class HeaderStore extends AutoStore {
     public userName: string = "Guest";
 
@@ -278,7 +280,7 @@ export class CartBus extends EventBus<ICartEvents> {}`}</code></pre>
                 Put logic in a regular <strong>method</strong> (<code>private handleX()</code>) and keep a thin arrow property
                 as a stable reference: <code>private readonly onX = () =&gt; this.handleX()</code>
             </li>
-            <li>Mark handlers with <code>@notAuto()</code> — they are implementation details, not state</li>
+            <li>Arrow function fields are not wrapped. On prototype methods, <code>@notAuto()</code> also disables binding.</li>
             <li>Subscribe in <code>activate()</code>, unsubscribe in <code>dispose()</code> — always</li>
             <li>Use <strong>enums</strong> for event names to avoid typos and enable auto-complete</li>
             <li>Keep event services <strong>domain-scoped</strong> — one bus per feature, not one global bus</li>

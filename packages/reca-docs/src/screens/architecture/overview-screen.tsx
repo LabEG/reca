@@ -104,7 +104,7 @@ const content = (
             width={720}
             height={320}
             src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/images/store-flow.svg`}
-            alt="AutoStore (automatic proxy-based) vs Store (manual emitChange) flow comparison"
+            alt="AutoStore (automatic redraw) vs Store (manual redraw) flow comparison"
             style={{ width: "100%", height: "auto", maxWidth: 700, display: "block", margin: "24px auto" }}
         />
 

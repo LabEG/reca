@@ -24,18 +24,22 @@ const content = (
 
 export class UserPageStore extends AutoStore<IUserPageProps> {
     public user: IUser | null = null;
+    #userId?: number;
 
     public activate(props: IUserPageProps): void {
-        this.loadUser(props.userId);
+        this.#userId = props.userId;
+        void this.loadUser(props.userId).catch(console.error);
     }
 
-    public propsUpdate(props: IUserPageProps): void {
-        // Called when userId or showAvatar changes
-        this.loadUser(props.userId);
+    public afterUpdate(props: IUserPageProps): void {
+        if (this.#userId !== props.userId) {
+            this.#userId = props.userId;
+            void this.loadUser(props.userId).catch(console.error);
+        }
     }
 
     private async loadUser(id: number): Promise<void> {
-        this.user = await this.fetchUser(id);
+        this.user = await fetchUser(id);
     }
 }`}</code></pre>
 
@@ -71,10 +75,13 @@ const UserPage = (props: IUserPageProps) => {
             props instead of resolving from the DI container:
         </p>
 
-        <pre><code>{`interface ISearchProps {
+        <pre><code>{`import { AutoStore, reflection } from "reca";
+
+interface ISearchProps {
     readonly query: string;
 }
 
+@reflection
 export class SearchStore extends AutoStore<ISearchProps> {
     public results: IItem[] = [];
 
@@ -86,7 +93,9 @@ export class SearchStore extends AutoStore<ISearchProps> {
     }
 
     public activate(): void {
-        this.search(this.props.query);
+        void this.searchService.search(this.props.query)
+            .then(results => { this.results = results; })
+            .catch(console.error);
     }
 }`}</code></pre>
 
@@ -98,25 +107,30 @@ export class SearchStore extends AutoStore<ISearchProps> {
         <h2>Reacting to Prop Changes</h2>
         <p>
             The <code>propsUpdate(props)</code> lifecycle method is called whenever the
-            parent component passes new props (shallow comparison). Use it to re-fetch data
-            or update derived state:
+            props reference differs from the last committed render. It runs during render, so use it for derived state.
+            To re-fetch data, check the relevant value in <code>afterUpdate()</code>:
         </p>
 
-        <pre><code>{`export class ProductListStore extends AutoStore<IProductListProps> {
+        <pre><code>{`@reflection
+export class ProductListStore extends AutoStore<IProductListProps> {
     public products: IProduct[] = [];
     public isLoading: boolean = false;
+    #categoryId?: number;
 
     constructor(private readonly productService: ProductService) {
         super();
     }
 
     public activate(props: IProductListProps): void {
-        this.loadProducts(props.categoryId);
+        this.#categoryId = props.categoryId;
+        void this.loadProducts(props.categoryId).catch(console.error);
     }
 
-    public propsUpdate(props: IProductListProps): void {
-        // Category changed — reload products
-        this.loadProducts(props.categoryId);
+    public afterUpdate(props: IProductListProps): void {
+        if (this.#categoryId !== props.categoryId) {
+            this.#categoryId = props.categoryId;
+            void this.loadProducts(props.categoryId).catch(console.error);
+        }
     }
 
     private async loadProducts(categoryId: number): Promise<void> {

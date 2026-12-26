@@ -1,27 +1,35 @@
 import styled from "@emotion/styled";
 
 export const docArticle = styled("article")`
-    line-height: 1.8;
-    color: #333;
+    line-height: 1.72;
+    color: #34445a;
     width: 100%;
-    max-width: 64rem;
+    max-width: 56rem;
     margin: 0 auto;
 
+    h1, h2, h3 {
+        scroll-margin-top: 84px;
+        color: #16263d;
+        line-height: 1.3;
+        letter-spacing: -0.02em;
+        text-wrap: balance;
+        overflow-wrap: anywhere;
+    }
+
     h1 {
-        font-size: 2rem;
+        font-size: 2.15rem;
         font-weight: 700;
-        margin-bottom: 12px;
-        color: #111;
+        margin-bottom: 16px;
+        letter-spacing: -0.035em;
     }
 
     h2 {
         font-size: 1.4rem;
         font-weight: 600;
         margin-top: 40px;
-        margin-bottom: 12px;
-        color: #222;
-        padding-bottom: 8px;
-        border-bottom: 1px solid #eee;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e1e7ef;
     }
 
     h3 {
@@ -29,12 +37,11 @@ export const docArticle = styled("article")`
         font-weight: 600;
         margin-top: 28px;
         margin-bottom: 8px;
-        color: #333;
     }
 
     /* Tablet: 600px – 899px */
     @media (max-width: 899px) {
-        h1 { font-size: 1.65rem; }
+        h1 { font-size: 1.9rem; }
         h2 { font-size: 1.25rem; margin-top: 32px; }
         h3 { font-size: 1.05rem; margin-top: 22px; }
     }
@@ -42,9 +49,9 @@ export const docArticle = styled("article")`
     /* Mobile: < 600px */
     @media (max-width: 599px) {
         line-height: 1.7;
-        h1 { font-size: 1.4rem; }
-        h2 { font-size: 1.15rem; margin-top: 24px; }
-        h3 { font-size: 1rem; margin-top: 18px; }
+        h1 { font-size: 1.7rem; }
+        h2 { font-size: 1.25rem; margin-top: 28px; }
+        h3 { font-size: 1.08rem; margin-top: 20px; }
     }
 
     p {
@@ -54,21 +61,22 @@ export const docArticle = styled("article")`
     }
 
     code {
-        background: #f4f4f8;
-        padding: 2px 6px;
+        background: #eff4fc;
+        color: #194f91;
+        padding: 2px 5px;
         border-radius: 4px;
         font-size: 0.88em;
         font-family: 'Fira Code', 'Consolas', 'Monaco', monospace;
-        overflow-wrap: break-word;
-        word-break: break-all;
+        overflow-wrap: anywhere;
     }
 
     pre {
-        background: #1e1e2e;
-        color: #cdd6f4;
+        background: #192336;
+        color: #dce5f6;
         padding: 20px 24px;
-        border-radius: 8px;
+        border-radius: 10px;
         overflow-x: auto;
+        scrollbar-color: #53647f transparent;
         max-width: 100%;
         margin-bottom: 24px;
         font-size: 0.88rem;
@@ -91,7 +99,7 @@ export const docArticle = styled("article")`
         .token.prolog,
         .token.doctype,
         .token.cdata {
-            color: #6c7086;
+            color: #a4b4cd;
             font-style: italic;
         }
 
@@ -162,10 +170,29 @@ export const docArticle = styled("article")`
 
     li {
         margin-bottom: 8px;
+        overflow-wrap: anywhere;
+    }
+
+    li::marker {
+        color: #286fc0;
+        font-weight: 600;
+    }
+
+    hr {
+        margin: 32px 0;
+        border: 0;
+        border-top: 1px solid #dfe6ef;
+    }
+
+    .MuiAlert-root {
+        border-radius: 8px;
+        line-height: 1.6;
+        font-size: 0.94rem;
+        overflow-wrap: anywhere;
     }
 
     blockquote {
-        border-left: 4px solid #1976d2;
+        border-left: 3px solid #2876d0;
         padding: 12px 20px;
         background: #f0f7ff;
         margin-bottom: 16px;
@@ -182,8 +209,8 @@ export const docArticle = styled("article")`
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
         margin-bottom: 24px;
-        /* Subtle scroll hint on mobile */
-        border-radius: 4px;
+        border: 1px solid #dce4ef;
+        border-radius: 9px;
     }
 
     table {
@@ -192,16 +219,30 @@ export const docArticle = styled("article")`
         border-collapse: collapse;
         margin-bottom: 0;
         font-size: 0.9rem;
+        line-height: 1.55;
     }
 
     th, td {
-        border: 1px solid #e0e0e0;
-        padding: 10px 14px;
+        padding: 12px 16px;
         text-align: left;
+        vertical-align: top;
+    }
+
+    tbody tr {
+        border-top: 1px solid #e4eaf2;
+    }
+
+    tbody tr:nth-child(even) {
+        background: #f8fafd;
+    }
+
+    tbody tr:hover {
+        background: #edf5ff;
     }
 
     th {
-        background: #f5f5f5;
+        background: #eef3fa;
+        color: #223b5c;
         font-weight: 600;
     }
 
@@ -213,6 +254,7 @@ export const docArticle = styled("article")`
     }
 
     strong {
+        color: #1c304c;
         font-weight: 600;
     }
 
@@ -223,7 +265,15 @@ export const docArticle = styled("article")`
 
     /* Long URLs and identifiers in paragraphs should wrap */
     a {
+        color: #125bad;
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: #9dc2e9;
         overflow-wrap: break-word;
         word-break: break-word;
+
+        &:hover, &:focus-visible {
+            text-decoration-color: currentColor;
+        }
     }
 `;

@@ -37,6 +37,7 @@ export class AppStore extends AutoStore {
             Move domain logic into services and data access into repositories.
         </p>
         <pre><code>{`// ✅ Good — store delegates to service
+@reflection
 export class OrderStore extends AutoStore {
     public orders: IOrder[] = [];
 
@@ -44,7 +45,11 @@ export class OrderStore extends AutoStore {
         super();
     }
 
-    public async activate(): Promise<void> {
+    public activate(): void {
+        void this.loadOrders().catch(console.error);
+    }
+
+    public async loadOrders(): Promise<void> {
         this.orders = await this.orderService.getAll();
     }
 }
@@ -103,7 +108,7 @@ class UserRepository {
             </thead>
             <tbody>
                 <tr>
-                    <td>You want automatic re-renders on any state change</td>
+                    <td>You want automatic updates from observed fields and wrapped methods</td>
                     <td>You need to batch multiple state changes before re-rendering</td>
                 </tr>
                 <tr>
@@ -137,8 +142,8 @@ class UserRepository {
 
         <h3>Use @notRedraw() for Non-Triggering Methods</h3>
         <p>
-            Methods decorated with <code>@notRedraw()</code> won&apos;t trigger a re-render
-            when they modify state. Use this for internal helpers.
+            <code>@notRedraw()</code> suppresses the method wrapper’s redraw requests.
+            Assignments to observed fields can still request a re-render.
         </p>
         <pre><code>{`export class FormStore extends AutoStore {
     public formData: IFormData = {};
@@ -185,10 +190,10 @@ public dispose(): void {
     getAll: jest.fn().mockResolvedValue([{ id: 1, name: "Test" }]),
 };
 
-const store = new TodoStore(mockService as any);
-await store.activate();
+const store = new OrderStore(mockService as any);
+await store.loadOrders();
 
-expect(store.todos).toHaveLength(1);`}</code></pre>
+expect(store.orders).toHaveLength(1);`}</code></pre>
 
         <h3>Test Services Without Stores</h3>
         <pre><code>{`const mockRepo = {

@@ -8,17 +8,17 @@ const content = (
     <DocContent>
         <h1>Hooks API</h1>
         <p>
-            ReCA provides four hooks for connecting stores to React components.
+            ReCA exports two hooks for connecting stores to React components.
             Each hook creates a store instance, resolves its dependencies, and manages
             the React lifecycle integration.
         </p>
 
         <h2>useStore</h2>
 
-        <pre><code>{`function useStore<T extends object>(
-    StoreClass: new (...args: any[]) => Store<T>,
-    props?: T
-): Store<T>;`}</code></pre>
+        <pre><code>{`declare function useStore<P extends object, T extends Store<P>>(
+    StoreClass: new (...args: any[]) => T,
+    props?: P
+): T;`}</code></pre>
 
         <p>
             The primary hook. Automatically detects whether code runs on the client or server
@@ -38,7 +38,7 @@ const content = (
                 </tr>
                 <tr>
                     <td><code>props</code></td>
-                    <td><code>T | undefined</code></td>
+                    <td><code>P | undefined</code></td>
                     <td>Optional component props to pass to the store</td>
                 </tr>
             </tbody>
@@ -63,14 +63,15 @@ const TodoList = () => {
 
         <h2>useStoreAsync</h2>
 
-        <pre><code>{`function useStoreAsync<T extends object>(
-    StoreClass: new (...args: any[]) => Store<T>,
-    props?: T
-): Promise<Store<T>>;`}</code></pre>
+        <pre><code>{`declare function useStoreAsync<P extends object, T extends Store<P>>(
+    StoreClass: new (...args: any[]) => T,
+    props?: P
+): Promise<T>;`}</code></pre>
 
         <p>
             Async version of <code>useStore</code>. Returns a Promise that resolves
-            to the store instance. Useful in async Server Components.
+            to the store instance. On the server it calls <code>activate(props)</code> synchronously,
+            without waiting for background work. On the client activation runs after mount.
         </p>
 
         <h3>Example</h3>
@@ -91,14 +92,14 @@ const DataPage = async () => {
 ): Store<T>;`}</code></pre>
 
         <p>
-            Client-only hook with full React lifecycle integration.
+            Internal client implementation of <code>useStore</code>, not a separate public export.
             Internally uses:
         </p>
         <ul>
             <li><code>useState</code> — creates the store instance once and persists it across renders</li>
             <li><code>useEffect(fn, [])</code> — calls <code>activate()</code> on mount, <code>dispose()</code> on unmount</li>
-            <li><code>useMemo(fn, [props])</code> — calls <code>propsUpdate()</code> when props change</li>
-            <li><code>useEffect(fn)</code> — calls <code>update()</code> and <code>afterUpdate()</code> on subsequent renders</li>
+            <li>On re-render, <code>update()</code> runs, then <code>propsUpdate()</code> if the props reference changed</li>
+            <li><code>useEffect(fn)</code> calls <code>afterUpdate()</code> after a committed update</li>
         </ul>
 
         <Alert severity="info" sx={{ my: 2 }}>
@@ -107,10 +108,10 @@ const DataPage = async () => {
         </Alert>
 
         <h3>Example</h3>
-        <pre><code>{`import { useClientStore } from "reca";
+        <pre><code>{`import { useStore } from "reca";
 
 const InteractiveWidget = () => {
-    const store = useClientStore(WidgetStore);
+    const store = useStore(WidgetStore);
     return <button onClick={() => store.toggle()}>{store.label}</button>;
 };`}</code></pre>
 
@@ -124,16 +125,17 @@ const InteractiveWidget = () => {
 ): Store<T>;`}</code></pre>
 
         <p>
-            Server-only hook. Creates a store instance, resolves its dependencies
+            Internal server implementation of <code>useStore</code>, not a separate public export.
+            Creates a store and resolves its dependencies
             via DI, and returns it. <strong>No lifecycle methods are called</strong> —
             no <code>activate</code>, no <code>dispose</code>, no <code>update</code>.
         </p>
 
         <h3>Example</h3>
-        <pre><code>{`import { useServerStore } from "reca";
+        <pre><code>{`import { useStore } from "reca";
 
 const ServerPage = (props: IPageProps) => {
-    const store = useServerStore(PageStore, props);
+    const store = useStore(PageStore, props);
     return <div>{store.title}</div>;
 };`}</code></pre>
 
@@ -141,13 +143,18 @@ const ServerPage = (props: IPageProps) => {
 
         <h2>DI Resolution</h2>
         <p>
-            All hooks resolve store constructor dependencies using <code>reflect-metadata</code>.
+            Both hooks use constructor metadata when available. Import <code>reflect-metadata</code> before decorated classes
+            and enable legacy decorators and <code>emitDecoratorMetadata</code> for automatic injection.
             Constructor parameters whose type is a class are resolved from the DI container.
             Parameters whose type is <code>Object</code> (TypeScript interfaces at runtime) receive
             the component <code>props</code>.
         </p>
 
-        <pre><code>{`export class MyStore extends AutoStore<IMyProps> {
+        <pre><code>{`import { AutoStore, reflection, useStore } from "reca";
+
+@reflection
+export class MyStore extends AutoStore<IMyProps> {
+    public data = "";
     constructor(
         private readonly serviceA: ServiceA, // ← DI-resolved
         private readonly serviceB: ServiceB, // ← DI-resolved
@@ -180,7 +187,7 @@ const MyComponent = (props: IMyProps) => {
                 </tr>
                 <tr>
                     <td><code>forceRedraw()</code></td>
-                    <td>Triggers re-render immediately without batching</td>
+                    <td>Cancels the pending frame and requests a React update immediately. React may still batch it.</td>
                 </tr>
             </tbody>
         </table>

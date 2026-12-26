@@ -27,8 +27,8 @@ const content = (
 
         <h3>AutoStore (Recommended)</h3>
         <p>
-            Wraps the store instance in a <code>Proxy</code>. Any mutation to a public property
-            automatically triggers a re-render. This is the recommended choice for most
+            Changes to observed root fields and calls to wrapped methods
+            automatically request a re-render. This is the recommended choice for most
             applications:
         </p>
 
@@ -44,7 +44,7 @@ export class CounterStore extends AutoStore {
 
         <h3>Store (Manual Control)</h3>
         <p>
-            Requires explicit calls to <code>emitChange()</code> to trigger re-renders. Use this
+            Requires explicit calls to <code>redraw()</code> to trigger re-renders. Use this
             when you need fine-grained control over when the UI updates — for example, batching
             multiple state changes into a single render:
         </p>
@@ -60,7 +60,7 @@ export class BatchStore extends Store {
         this.firstName = first;
         this.lastName = last;
         this.email = email;
-        this.emitChange(); // Single re-render for all three changes
+        this.redraw(); // Single update request for all three changes
     }
 }`}</code></pre>
 
@@ -76,7 +76,7 @@ export class BatchStore extends Store {
             <tbody>
                 <tr><td>Ease of use</td><td>Higher</td><td>Lower</td></tr>
                 <tr><td>Performance control</td><td>Automatic</td><td>Manual</td></tr>
-                <tr><td>Batch updates</td><td>N/A</td><td>Yes</td></tr>
+                <tr><td>Batch updates</td><td>Yes</td><td>Yes</td></tr>
                 <tr><td>Best for</td><td>Most apps</td><td>High-frequency updates</td></tr>
             </tbody>
         </table>
@@ -92,8 +92,8 @@ export class BatchStore extends Store {
     public isLoading: boolean = false;
 
     // Called when the component mounts
-    public init(): void {
-        this.loadData();
+    public activate(): void {
+        void this.loadData().catch(console.error);
     }
 
     // Called when the component unmounts
@@ -109,18 +109,18 @@ export class BatchStore extends Store {
     }
 }`}</code></pre>
 
-        <h2>The @NotRedraw Decorator</h2>
+        <h2>The @notAuto() Decorator</h2>
         <p>
-            Use <code>@NotRedraw</code> on properties that should not trigger re-renders when
+            Use <code>@notAuto()</code> on properties that should not trigger re-renders when
             changed. This is useful for internal bookkeeping state:
         </p>
 
-        <pre><code>{`import { AutoStore, NotRedraw } from "reca";
+        <pre><code>{`import { AutoStore, notAuto } from "reca";
 
 export class TimerStore extends AutoStore {
     public elapsed: number = 0;
 
-    @NotRedraw
+    @notAuto()
     private intervalId: number | null = null;
 
     public start(): void {
@@ -165,7 +165,7 @@ export class TimerStore extends AutoStore {
             ReCA&apos;s Store does exactly this: it receives user interactions from the component,
             orchestrates calls to services, and mutates state so the view re-renders. The key
             difference is that in MVC the controller imperatively tells the view to update,
-            while in ReCA the store simply changes its properties and the reactive proxy handles
+            while in ReCA the store simply changes its properties and AutoStore handles
             the rest.
         </p>
 

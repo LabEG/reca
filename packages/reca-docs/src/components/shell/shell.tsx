@@ -26,8 +26,10 @@ import { type JSX, type ReactNode, useState } from "react";
 import ExpandLess from "@mui/icons-material/ExpandLess";
 import ExpandMore from "@mui/icons-material/ExpandMore";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import LayersIcon from "@mui/icons-material/Layers";
 import Link from "next/link";
 import MenuIcon from "@mui/icons-material/Menu";
+import { Search } from "./search.js";
 import { usePathname } from "next/navigation";
 
 interface IShellProps {
@@ -48,13 +50,13 @@ const NavigationSection = ({ group, open, onToggle, onNavigate }: ISectionProps)
         fontWeight: 700,
         fontSize: "0.75rem",
         textTransform: "uppercase",
-        letterSpacing: "0.08em",
+        letterSpacing: "0.065em",
         color: "text.secondary"
     };
 
     return (
         <Box>
-            <ListItemButton onClick={onToggle} sx={{ py: 0.8, px: 2.5 }}>
+            <ListItemButton onClick={onToggle} sx={{ py: 0.75, px: 2.5, color: "text.secondary" }}>
                 <ListItemText primary={group.label} slotProps={{ primary: { sx: heading } }} />
                 {open ? <ExpandLess fontSize="small" /> : <ExpandMore fontSize="small" />}
             </ListItemButton>
@@ -62,7 +64,7 @@ const NavigationSection = ({ group, open, onToggle, onNavigate }: ISectionProps)
                 <List component="div" disablePadding>
                     {group.items.map((item) => (
                         <Link key={item.path} href={item.path} style={{ textDecoration: "none", color: "inherit" }}>
-                            <NavigationButton onClick={onNavigate} selected={isActive(item.path)} sx={{ pl: 4, py: 0.5 }}>
+                            <NavigationButton onClick={onNavigate} selected={isActive(item.path)}>
                                 <ListItemText primary={item.label} slotProps={{ primary: { sx: { fontSize: "0.9rem" } } }} />
                             </NavigationButton>
                         </Link>
@@ -78,29 +80,37 @@ const Header = ({ onToggle }: { readonly onToggle: () => void }): JSX.Element =>
     const barStyle = {
         zIndex: muiTheme.zIndex.drawer + 1,
         backgroundColor: "#fff",
-        color: "#333",
-        boxShadow: "0 1px 3px rgba(0, 0, 0, 0.08)"
+        color: "text.primary",
+        boxShadow: "0 1px 0 #dfe6ef"
     };
 
     return (
         <AppBar position="fixed" sx={barStyle}>
             <Toolbar>
-                <IconButton edge="start" onClick={onToggle} sx={{ mr: 1, display: { md: "none" } }}>
+                <IconButton aria-label="Toggle navigation" edge="start" onClick={onToggle} sx={{ mr: 1, display: { md: "none" } }}>
                     <MenuIcon />
                 </IconButton>
                 <LogoWrapper>
                     <Link href="/" style={{ display: "flex", alignItems: "center", gap: 10, textDecoration: "none" }}>
-                        <Typography variant="h6" noWrap sx={{ fontWeight: 800, color: "#1976d2" }}>ReCA</Typography>
-                        <Typography variant="body2" noWrap sx={{ color: "#999", fontWeight: 400 }}>Documentation</Typography>
+                        <LayersIcon color="primary" sx={{ fontSize: 28 }} />
+                        <Typography variant="h6" noWrap sx={{ fontWeight: 800, letterSpacing: "-0.04em" }}>ReCA</Typography>
+                        <Typography
+                            variant="body2" noWrap
+                            sx={{ color: "text.secondary", borderLeft: "1px solid #d5deea", pl: 1.5, display: { xs: "none", sm: "block" } }}
+                        >
+                            Documentation
+                        </Typography>
                     </Link>
                 </LogoWrapper>
                 <Box sx={{ flexGrow: 1 }} />
+                <Search />
                 <IconButton
                     component="a"
+                    aria-label="ReCA on GitHub"
                     href="https://github.com/LabEG/reca"
                     target="_blank"
                     rel="noopener noreferrer"
-                    sx={{ color: "#555" }}
+                    sx={{ color: "text.primary" }}
                 >
                     <GitHubIcon />
                 </IconButton>
@@ -145,7 +155,7 @@ export const Shell = ({ children }: IShellProps): JSX.Element => {
         setMobileOpen((prev) => !prev);
     };
     const drawerContent = useDrawerContent(() => setMobileOpen(false));
-    const paperStyle = { width: DRAWER_WIDTH, boxSizing: "border-box" };
+    const paperStyle = { width: DRAWER_WIDTH, boxSizing: "border-box", bgcolor: "#f8fafd", scrollbarWidth: "thin" };
 
     return (
         <Box sx={{ display: "flex", overflow: "hidden" }}>
@@ -166,7 +176,7 @@ export const Shell = ({ children }: IShellProps): JSX.Element => {
             <Drawer
                 variant="permanent"
                 sx={{ display: { xs: "none", md: "block" }, width: DRAWER_WIDTH, flexShrink: 0 }}
-                slotProps={{ paper: { sx: { ...paperStyle, borderRight: "1px solid #f0f0f0" } } }}
+                slotProps={{ paper: { sx: { ...paperStyle, borderRight: "1px solid #e1e7ef" } } }}
                 open
             >
                 {drawerContent}

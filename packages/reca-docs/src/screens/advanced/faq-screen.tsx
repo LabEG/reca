@@ -32,16 +32,16 @@ const content = (
 
         <h3>Does ReCA work with React Native?</h3>
         <p>
-            Yes. ReCA has no DOM dependencies. It works in any React environment that
-            supports <code>reflect-metadata</code>.
+            ReCA does not access the DOM directly, but its client hook requires a <code>window</code> global.
+            React Native compatibility depends on the runtime, not on <code>reflect-metadata</code> alone.
         </p>
 
         <h2>Stores</h2>
 
         <h3>What&apos;s the difference between AutoStore and Store?</h3>
         <p>
-            <code>AutoStore</code> automatically triggers a re-render when any public property
-            changes (via Proxy). <code>Store</code> only re-renders when you explicitly call
+            <code>AutoStore</code> requests a re-render when an observed root field changes or a
+            wrapped method is called. <code>Store</code> requests updates when you explicitly call
             <code>redraw()</code> or <code>forceRedraw()</code>.
         </p>
         <p>
@@ -53,7 +53,8 @@ const content = (
         <p>
             Stores are scoped to individual components by default. To share state,
             extract it into a <strong>service</strong> (which is a DI singleton).
-            Multiple stores can inject the same service and share its state.
+            Multiple stores can inject the same service and share its state. Changing the service alone
+            does not notify other stores; they need a subscription or another update trigger.
         </p>
 
         <pre><code>{`// Shared state lives in a service
@@ -66,10 +67,12 @@ export class CartService {
 }
 
 // Multiple stores share the same CartService instance
+@reflection
 export class HeaderStore extends AutoStore {
     constructor(public readonly cart: CartService) { super(); }
 }
 
+@reflection
 export class CheckoutStore extends AutoStore {
     constructor(public readonly cart: CartService) { super(); }
 }`}</code></pre>
@@ -82,7 +85,7 @@ export class CheckoutStore extends AutoStore {
             <li>The method is decorated with <code>@notRedraw()</code> — remove the decorator</li>
             <li>You&apos;re mutating an object/array in place — create a new reference instead</li>
         </ol>
-        <pre><code>{`// ❌ Mutation — won't trigger re-render in AutoStore
+        <pre><code>{`// Direct mutation outside a wrapped method does not request a redraw
 this.items.push(newItem);
 
 // ✅ New reference — triggers re-render
@@ -109,7 +112,7 @@ this.items = [...this.items, newItem];`}</code></pre>
         <h3>Do I need to register every class?</h3>
         <p>
             No. Concrete classes are resolved automatically by <code>first-di</code>.
-            You only need <code>reflection.set()</code> when mapping an abstract class
+            Use <code>override()</code> from <code>first-di</code> when mapping an abstract class
             to a concrete implementation.
         </p>
 
@@ -138,9 +141,8 @@ this.items = [...this.items, newItem];`}</code></pre>
 
         <h3>How does AutoStore detect changes?</h3>
         <p>
-            <code>AutoStore</code> wraps the instance in a <code>Proxy</code> that intercepts
-            property set operations. When a property value changes, <code>redraw()</code>
-            is called automatically.
+            <code>AutoStore</code> installs root property setters in a microtask. They call <code>redraw()</code>
+            when <code>Object.is</code> detects a change. Wrapped methods request updates independently.
         </p>
 
         <h3>Does every property change cause a re-render?</h3>

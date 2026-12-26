@@ -7,8 +7,8 @@ const content = (
     <DocContent>
         <h1>AutoStore API</h1>
         <p>
-            <code>AutoStore</code> is the primary store base class in ReCA. It uses a
-            <code>Proxy</code> to automatically detect property mutations and trigger
+            <code>AutoStore</code> is the primary store base class in ReCA. It uses
+            setters on root properties and method wrappers to request
             component re-renders.
         </p>
 
@@ -16,9 +16,9 @@ const content = (
         <pre><code>{"import { AutoStore } from \"reca\";"}</code></pre>
 
         <h2>Class Definition</h2>
-        <pre><code>{`abstract class AutoStore {
-    protected init?(): void | Promise<void>;
-    protected dispose?(): void;
+        <pre><code>{`declare class AutoStore<T extends object = object> extends Store<T> {
+    activate(props: T): void;
+    dispose(props: T): void;
 }`}</code></pre>
 
         <h2>Lifecycle Methods</h2>
@@ -32,12 +32,12 @@ const content = (
             </thead>
             <tbody>
                 <tr>
-                    <td><code>init()</code></td>
-                    <td>Called once when the component mounts. Can be async.</td>
+                    <td><code>activate(props)</code></td>
+                    <td>Called synchronously after mount. StrictMode may repeat activation and cleanup.</td>
                     <td><code>useEffect(fn, [])</code></td>
                 </tr>
                 <tr>
-                    <td><code>dispose()</code></td>
+                    <td><code>dispose(props)</code></td>
                     <td>Called when the component unmounts. Use for cleanup.</td>
                     <td><code>useEffect(() =&gt; fn, [])</code> cleanup</td>
                 </tr>
@@ -46,9 +46,9 @@ const content = (
 
         <h2>Reactivity</h2>
         <p>
-            All <strong>public instance properties</strong> are automatically reactive. When you
-            assign a new value, push to an array, or mutate an object property, the component
-            re-renders.
+            Setters are installed on eligible <strong>root properties</strong> in a microtask after construction.
+            They compare values with <code>Object.is</code>. Nested mutations do not trigger setters;
+            in this example the wrapped <code>examples()</code> method itself requests a redraw.
         </p>
 
         <h3>Reactive Operations</h3>
@@ -60,21 +60,24 @@ const content = (
     public examples(): void {
         this.count = 5;                // ✅ Triggers re-render
         this.count++;                  // ✅ Triggers re-render
-        this.items.push("new");        // ✅ Triggers re-render
+        this.items.push("new");        // No setter notification
         this.items = [...this.items];  // ✅ Triggers re-render
-        this.items.splice(0, 1);       // ✅ Triggers re-render
-        this.user.name = "Alice";      // ✅ Triggers re-render
+        this.items.splice(0, 1);       // No setter notification
+        this.user.name = "Alice";      // No setter notification
     }
 }`}</code></pre>
 
         <h3>Non-Reactive Properties</h3>
         <p>
-            Private and protected properties are <strong>not</strong> reactive. Changes to them
-            do not trigger re-renders:
+            TypeScript <code>private</code> and <code>protected</code> do <strong>not</strong> prevent observation.
+            Use a native private field or <code>@notAuto()</code> to exclude a field:
         </p>
 
-        <pre><code>{`class ExampleStore extends AutoStore {
-    private internalState: number = 0;    // Not reactive
+        <pre><code>{`import { AutoStore, notAuto } from "reca";
+
+class ExampleStore extends AutoStore {
+    #internalState: number = 0;    // Not reactive
+    @notAuto()
     protected cache: Map<string, any> = new Map(); // Not reactive
 }`}</code></pre>
 
@@ -83,7 +86,11 @@ const content = (
             Inject services via the constructor. The DI container resolves them automatically:
         </p>
 
-        <pre><code>{`class UserStore extends AutoStore {
+        <pre><code>{`import "reflect-metadata";
+import { AutoStore, reflection } from "reca";
+
+@reflection
+export class UserStore extends AutoStore {
     public user: IUser | null = null;
 
     constructor(
@@ -93,7 +100,11 @@ const content = (
         super();
     }
 
-    public async init(): Promise<void> {
+    public activate(): void {
+        void this.load().catch(console.error);
+    }
+
+    private async load(): Promise<void> {
         this.user = await this.userService.getCurrent();
     }
 }`}</code></pre>
@@ -113,14 +124,18 @@ const UserProfile = () => {
             You can pass component props to a store using the second argument of <code>useStore</code>:
         </p>
 
-        <pre><code>{`class ItemStore extends AutoStore {
+        <pre><code>{`class ItemStore extends AutoStore<{ itemId: number }> {
     public item: IItem | null = null;
 
     constructor() {
         super();
     }
 
-    public async init(props: { itemId: number }): Promise<void> {
+    public activate(props: { itemId: number }): void {
+        void this.load(props).catch(console.error);
+    }
+
+    private async load(props: { itemId: number }): Promise<void> {
         this.item = await fetch(\`/api/items/\${props.itemId}\`).then(r => r.json());
     }
 }

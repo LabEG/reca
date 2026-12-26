@@ -60,9 +60,10 @@ export class AuthService {
         </p>
 
         <pre><code>{`// stores/login.store.ts
-import { AutoStore } from "reca";
+import { AutoStore, reflection } from "reca";
 import { AuthService } from "../services/auth.service";
 
+@reflection
 export class LoginStore extends AutoStore {
 
     public username: string = "";
@@ -104,6 +105,9 @@ export class LoginStore extends AutoStore {
         </p>
 
         <pre><code>{`// services/user.service.ts
+import { reflection } from "reca";
+
+@reflection
 export class UserService {
 
     constructor(private readonly authService: AuthService) {}

@@ -59,7 +59,7 @@ ReactDOM.createRoot(
 
         <h2>Requirements</h2>
         <ul>
-            <li><strong>React</strong> — version 18 or higher</li>
+            <li><strong>React</strong> — version 16.8 or higher (the <code>createRoot</code> example requires React 18+)</li>
             <li><strong>TypeScript</strong> — version 5 or higher (recommended)</li>
             <li><strong>reflect-metadata</strong> — required for Dependency Injection</li>
         </ul>

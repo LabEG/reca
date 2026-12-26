@@ -8,31 +8,32 @@ const content = (
         <h1>Decorators API</h1>
         <p>
             ReCA provides decorators to fine-tune store behavior. Decorators are applied to
-            class properties and methods to control reactivity and DI behavior.
+            class properties and methods to control reactivity and method binding.
         </p>
 
-        <h2>@NotRedraw</h2>
+        <h2>@notRedraw()</h2>
         <p>
-            Prevents a property from triggering re-renders when changed. Use this for internal
-            bookkeeping state that the UI does not need to observe.
+            Keeps a method bound to its store but skips the wrapper’s redraw requests on call and
+            Promise settlement. Observed fields changed inside the method can still trigger updates.
         </p>
 
         <h3>Import</h3>
-        <pre><code>{"import { NotRedraw } from \"reca\";"}</code></pre>
+        <pre><code>{"import { notRedraw } from \"reca\";"}</code></pre>
 
         <h3>Usage</h3>
-        <pre><code>{`import { AutoStore, NotRedraw } from "reca";
+        <pre><code>{`import { AutoStore, notAuto, notRedraw } from "reca";
 
 export class PollingStore extends AutoStore {
     public data: IData[] = [];
     public isLoading: boolean = false;
 
-    @NotRedraw
+    @notAuto()
     private intervalId: number | null = null;
 
-    @NotRedraw
+    @notAuto()
     private requestCount: number = 0;
 
+    @notRedraw()
     public startPolling(): void {
         this.intervalId = window.setInterval(() => {
             this.requestCount++;  // Does NOT trigger re-render
@@ -40,6 +41,7 @@ export class PollingStore extends AutoStore {
         }, 5000);
     }
 
+    @notRedraw()
     public stopPolling(): void {
         if (this.intervalId !== null) {
             clearInterval(this.intervalId);
@@ -57,36 +59,35 @@ export class PollingStore extends AutoStore {
 
         <h3>When to Use</h3>
         <ul>
-            <li>Timer and interval IDs</li>
-            <li>Internal counters or flags not displayed in the UI</li>
-            <li>Cached references (e.g., AbortController instances)</li>
-            <li>WebSocket connections or event listener handles</li>
+            <li>Methods that start and stop timers</li>
+            <li>Methods that update only internal counters or flags excluded with <code>@notAuto()</code></li>
+            <li>Read-only methods that need automatic binding</li>
+            <li>Methods that manage event listeners without changing the UI</li>
         </ul>
 
-        <h2>@NotAuto</h2>
+        <h2>@notAuto()</h2>
         <p>
-            Excludes a property from the AutoStore proxy. The property behaves as a regular
-            class property — mutations are not intercepted. This is different from
-            <code>@NotRedraw</code> in that the property is completely excluded from the
-            proxy, not just from triggering renders.
+            Excludes a field from observation. On a method, it skips the wrapper entirely,
+            including automatic binding. Unlike <code>@notRedraw()</code>, it does not bind
+            <code> this</code> when you pass the method as a callback.
         </p>
 
         <h3>Import</h3>
-        <pre><code>{"import { NotAuto } from \"reca\";"}</code></pre>
+        <pre><code>{"import { notAuto } from \"reca\";"}</code></pre>
 
         <h3>Usage</h3>
-        <pre><code>{`import { AutoStore, NotAuto } from "reca";
+        <pre><code>{`import { AutoStore, notAuto } from "reca";
 
 export class StreamStore extends AutoStore {
     public messages: IMessage[] = [];
 
-    @NotAuto
+    @notAuto()
     private socket: WebSocket | null = null;
 
     public connect(url: string): void {
         this.socket = new WebSocket(url);
         this.socket.onmessage = (event) => {
-            this.messages.push(JSON.parse(event.data));
+            this.messages = [...this.messages, JSON.parse(event.data)];
         };
     }
 
@@ -102,9 +103,9 @@ export class StreamStore extends AutoStore {
 
         <h3>When to Use</h3>
         <ul>
-            <li>Complex objects that should not be wrapped in a Proxy (e.g., WebSocket, DOM elements)</li>
-            <li>Third-party library instances that break when proxied</li>
-            <li>Large data structures where proxy overhead would be too high</li>
+            <li>Internal references to WebSocket connections or DOM elements</li>
+            <li>Third-party instances whose replacement should not update the UI</li>
+            <li>Methods that should retain their original binding behavior</li>
         </ul>
 
         <h2>Comparison</h2>
@@ -112,24 +113,24 @@ export class StreamStore extends AutoStore {
             <thead>
                 <tr>
                     <th>Feature</th>
-                    <th>@NotRedraw</th>
-                    <th>@NotAuto</th>
+                    <th>@notRedraw()</th>
+                    <th>@notAuto()</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>Property is proxied</td>
+                    <td>Method is automatically bound</td>
                     <td>Yes</td>
                     <td>No</td>
                 </tr>
                 <tr>
-                    <td>Triggers re-render on change</td>
+                    <td>Method wrapper requests a redraw</td>
                     <td>No</td>
                     <td>No</td>
                 </tr>
                 <tr>
                     <td>Use case</td>
-                    <td>Internal counters, timer IDs</td>
+                    <td>Read-only callbacks, timer controls</td>
                     <td>Complex objects, external instances</td>
                 </tr>
                 <tr>

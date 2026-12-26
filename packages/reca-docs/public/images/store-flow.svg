@@ -23,7 +23,7 @@
   <path d="M185 110 L185 130" stroke="#90a4ae" stroke-width="1.5" marker-end="url(#ad)"/>
 
   <rect x="60" y="130" width="250" height="40" rx="8" fill="url(#sAuto)" filter="url(#sh)"/>
-  <text x="185" y="155" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="12" font-weight="600">2. Proxy detects change</text>
+  <text x="185" y="155" text-anchor="middle" fill="#fff" font-family="Inter,sans-serif" font-size="12" font-weight="600">2. Setter or method wrapper</text>
 
   <path d="M185 170 L185 190" stroke="#90a4ae" stroke-width="1.5" marker-end="url(#ad)"/>
 

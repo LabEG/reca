@@ -108,7 +108,7 @@ const content = (
         </ul>
         <p>
             The difference is in the binding mechanism: MVC Controllers explicitly push updates
-            to Views, while ReCA Stores use reactive proxies — the view automatically reflects
+            to Views, while ReCA AutoStore uses setters and method wrappers to notify the view of
             state changes without imperative wiring.
         </p>
         <blockquote>

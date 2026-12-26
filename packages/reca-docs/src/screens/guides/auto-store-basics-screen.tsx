@@ -78,8 +78,8 @@ export const ProfileCard = () => {
 
         <h2>Reactive Arrays and Objects</h2>
         <p>
-            AutoStore&apos;s proxy tracks mutations on arrays and nested objects. Methods like
-            <code>push</code>, <code>splice</code>, and direct property assignments all trigger re-renders:
+            AutoStore observes root assignments, not mutations inside arrays or objects. In the example below,
+            the wrapped methods request updates for <code>push</code> and <code>splice</code>:
         </p>
 
         <pre><code>{`export class ListStore extends AutoStore {
@@ -87,11 +87,11 @@ export const ProfileCard = () => {
     public items: string[] = [];
 
     public addItem(item: string): void {
-        this.items.push(item);       // Triggers re-render
+        this.items.push(item);       // addItem requests the redraw
     }
 
     public removeItem(index: number): void {
-        this.items.splice(index, 1); // Triggers re-render
+        this.items.splice(index, 1); // removeItem requests the redraw
     }
 
     public clearAll(): void {
@@ -100,14 +100,13 @@ export const ProfileCard = () => {
 }`}</code></pre>
 
         <Alert severity="info" sx={{ my: 2 }}>
-            AutoStore uses a <code>Proxy</code> under the hood. Any property mutation — including
-            array methods, nested object changes, and direct assignments — will trigger a re-render.
+            AutoStore installs setters in a microtask after construction. Earlier writes are retained but do not notify.
+            Calling <code>store.items.push(item)</code> directly does not call the setter; assigning a new array does.
         </Alert>
 
         <h2>Computed Values</h2>
         <p>
-            Use getter methods for derived state. They are recalculated on every render
-            when dependent properties change:
+            Use getter methods for derived state. They are recalculated each time they are read:
         </p>
 
         <pre><code>{`export class CartStore extends AutoStore {

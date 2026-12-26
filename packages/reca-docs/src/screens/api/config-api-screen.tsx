@@ -18,27 +18,27 @@ const content = (
 // Shape:
 interface IConfig {
     di: IDiConfig;
-    isBrowser: boolean;
+    readonly isBrowser: boolean;
 }
 
 interface IDiConfig {
-    resolver: <T>(constructor: new (...args: any[]) => T) => T;
+    resolver: <T extends object>(constructor: new (...args: any[]) => T, options?: any) => T;
 }`}</code></pre>
 
         <h2>config.isBrowser</h2>
         <p>
-            A boolean flag that determines whether the code runs in a browser.
-            ReCA sets this automatically using <code>typeof window !== &quot;undefined&quot;</code>.
+            A read-only flag used by <code>redraw()</code> to select animation frame scheduling.
+            ReCA sets it to false when it detects a Node.js version in <code>process.versions.node</code>.
         </p>
         <p>
-            <code>useStore</code> uses this flag to decide between <code>useClientStore</code>
-            and <code>useServerStore</code>.
+            <code>useStore</code> independently checks <code>typeof window !== &quot;undefined&quot;</code>
+            to choose its client or server implementation.
         </p>
 
         <pre><code>{`import { config } from "reca";
 
-// Override for testing
-config.isBrowser = true;`}</code></pre>
+// Inspect the scheduling mode
+const usesAnimationFrames = config.isBrowser;`}</code></pre>
 
         <h2>config.di.resolver</h2>
         <p>
@@ -70,23 +70,23 @@ config.di.resolver = (constructor) => myContainer.get(constructor);`}</code></pr
 
 const instances = new Map<Function, object>();
 
-config.di.resolver = (constructor) => {
+config.di.resolver = <T extends object,>(constructor: new () => T): T => {
     if (!instances.has(constructor)) {
         instances.set(constructor, new constructor());
     }
-    return instances.get(constructor);
+    return instances.get(constructor) as T;
 };`}</code></pre>
 
         <h2>reflection</h2>
         <p>
-            ReCA re-exports the <code>reflection</code> utility from <code>first-di</code>.
-            Use it to register abstract class → concrete class mappings for DI:
+            ReCA re-exports the <code>@reflection</code> class decorator from <code>first-di</code>.
+            To map an abstract class to an implementation, use <code>override</code> from <code>first-di</code>:
         </p>
 
-        <pre><code>{`import { reflection } from "reca";
+        <pre><code>{`import { override } from "first-di";
 
 // When a store depends on IAuthService, resolve AuthService
-reflection.set(IAuthService, AuthService);`}</code></pre>
+override(IAuthService, AuthService);`}</code></pre>
 
         <h2>Configuration Timing</h2>
         <p>
@@ -95,11 +95,12 @@ reflection.set(IAuthService, AuthService);`}</code></pre>
         </p>
         <pre><code>{`// app/providers.tsx or index.tsx
 import "reflect-metadata";
-import { config, reflection } from "reca";
+import { config } from "reca";
+import { override } from "first-di";
 
 // Configure DI
-reflection.set(IAuthService, AuthService);
-reflection.set(IApiService, ApiService);
+override(IAuthService, AuthService);
+override(IApiService, ApiService);
 
 // Optional: custom resolver
 // config.di.resolver = (ctor) => myContainer.resolve(ctor);

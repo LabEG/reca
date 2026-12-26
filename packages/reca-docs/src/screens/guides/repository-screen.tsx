@@ -60,9 +60,11 @@ export class TodoRepository {
         </p>
 
         <pre><code>{`// services/todo.service.ts
+import { reflection } from "reca";
 import type { ITodo, TodoFilter } from "../models/todo.model";
 import { TodoRepository } from "../repositories/todo.repository";
 
+@reflection
 export class TodoService {
 
     constructor(private readonly todoRepo: TodoRepository) {}
@@ -102,10 +104,11 @@ export class TodoService {
 
         <h2>Complete Chain: Store → Service → Repository</h2>
         <pre><code>{`// stores/todo.store.ts
-import { AutoStore } from "reca";
+import { AutoStore, reflection } from "reca";
 import { TodoService } from "../services/todo.service";
 import type { ITodo, TodoFilter } from "../models/todo.model";
 
+@reflection
 export class TodoStore extends AutoStore {
 
     public todos: ITodo[] = [];
@@ -120,7 +123,11 @@ export class TodoStore extends AutoStore {
         return this.todoService.filterTodos(this.todos, this.filter);
     }
 
-    public async init(): Promise<void> {
+    public activate(): void {
+        void this.loadTodos().catch(console.error);
+    }
+
+    private async loadTodos(): Promise<void> {
         this.isLoading = true;
         this.todos = await this.todoService.loadTodos();
         this.isLoading = false;
