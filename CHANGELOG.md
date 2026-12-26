@@ -2,6 +2,36 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.14.0] - 2026-12-26
+
+### 🚀 Features
+
+- *(reca)* Support standard and legacy decorators without a polyfill
+- *(docs)* Add full-text search, refresh styles and correct API examples
+
+### 🐛 Bug Fixes
+
+- *(ci)* Restore TypeScript 7 tests and lint both workspaces
+- *(reca)* Restore field reactivity and batch store redraws
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps)* Update dependencies and adapt code to new ESLint rules
+- *(deps)* Bump next (#109)
+- *(deps-dev)* Bump the development-dependencies group with 3 updates (#110)
+- *(deps)* Bump source-map-js from 1.2.1 to 1.2.2 (#111)
+- *(deps-dev)* Bump smol-toml from 1.7.1 to 1.9.0 (#112)
+- *(deps)* Bump sharp from 0.35.4 to 0.35.5 (#113)
+- *(deps)* Bump the all-minor-patch group with 3 updates (#114)
+- *(deps-dev)* Bump the eslint-plugins group with 2 updates (#115)
+- *(deps)* Bump the react-ecosystem group across 1 directory with 3 updates (#116)
+- *(deps)* Bump next (#117)
+- *(deps-dev)* Bump fast-uri from 3.1.8 to 3.1.9 (#119)
+- *(deps)* Bump undici from 8.11.2 to 8.12.4 (#122)
+- *(deps)* Bump next from 16.4.3 to 16.4.5 (#123)
+- *(deps-dev)* Bump cross-spawn from 7.0.6 to 7.1.2 (#127)
+- *(deps-dev)* Bump es-toolkit from 1.52.0 to 1.54.0 (#129)
+
 ## [2.13.6] - 2026-10-03
 
 ### ⚙️ Miscellaneous Tasks
