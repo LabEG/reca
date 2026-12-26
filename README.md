@@ -66,12 +66,35 @@ yarn add reca
 pnpm add reca
 ```
 
-### Decorators
+### Choose a dependency injection mode
 
 `@notAuto()` and `@notRedraw()` support both standard decorators in TypeScript 5+ and legacy decorators
 (`experimentalDecorators: true`). Neither decorator requires `emitDecoratorMetadata` or an import of `reflect-metadata`.
+The same applies to model decorators in `ts-serializable` 6. Choose the mode based on how you supply dependencies.
 
-### Optional constructor injection
+#### Modern: explicit resolution
+
+Use this mode when your compiler does not emit constructor types. Omit `experimentalDecorators` and
+`emitDecoratorMetadata` (or set both to `false`). Install `first-di@^4.1.0` directly if you import `resolve`.
+No `@reflection` or polyfill is needed. Resolve each dependency explicitly, including dependencies of services.
+
+```typescript
+import { resolve } from "first-di";
+import { AutoStore } from "reca";
+
+class Catalog {
+    public title = "Products";
+}
+
+class CatalogStore extends AutoStore {
+    public readonly catalog = resolve(Catalog);
+}
+```
+
+`useStore(CatalogStore, props)` constructs the store without arguments in this mode. Read initial render data
+from component props and use lifecycle arguments such as `activate(props)` for client work.
+
+#### Legacy / Enterprise: automatic constructor injection
 
 For automatic constructor injection through `first-di` and `@reflection`, install `reflect-metadata` and enable
 both `experimentalDecorators` and `emitDecoratorMetadata` in `tsconfig.json`. Standard decorators do not emit
@@ -85,6 +108,21 @@ import { App } from "./App";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(<App />);
 ```
+
+```typescript
+import { AutoStore, reflection } from "reca";
+import { Catalog } from "./Catalog";
+
+@reflection
+class CatalogStore extends AutoStore {
+    public constructor (public readonly catalog: Catalog) {
+        super();
+    }
+}
+```
+
+Import injected classes as values, not with `import type`. Decorate services that also need constructor
+injection. In a store constructor, a props interface emitted as `Object` receives the props passed to `useStore`.
 
 > **Upgrading:** ReCA no longer imports the polyfill for you. If you rely on constructor injection, add the import explicitly.
 
@@ -300,7 +338,7 @@ export class SpaceXCompanyInfo {
 
 
 // SpaceXService.ts
-import {reflection} from "first-di";
+import {reflection} from "reca";
 import {SpaceXCompanyInfo} from "../models/SpaceXCompanyInfo";
 
 @reflection
@@ -322,8 +360,7 @@ export class SpaceXService {
 
 
 // SpaceXStore.ts
-import {reflection} from "first-di";
-import {AutoStore} from "reca";
+import {AutoStore, reflection} from "reca";
 import {SpaceXCompanyInfo} from "../models/SpaceXCompanyInfo.js";
 import {SpaceXService} from "../services/SpaceXService.js";
 

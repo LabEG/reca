@@ -188,9 +188,9 @@ const TodoList = () => {
                 <tr><th>Step</th><th>Action</th></tr>
             </thead>
             <tbody>
-                <tr><td>1</td><td>Install ReCA: <code>npm install reca reflect-metadata first-di</code></td></tr>
-                <tr><td>2</td><td>Enable <code>experimentalDecorators</code> and <code>emitDecoratorMetadata</code> in tsconfig</td></tr>
-                <tr><td>3</td><td>Import <code>reflect-metadata</code> at entry point</td></tr>
+                <tr><td>1</td><td>Install ReCA: <code>npm install reca</code></td></tr>
+                <tr><td>2</td><td>Choose a <a href="/guides/dependency-injection">dependency injection mode</a> if needed.</td></tr>
+                <tr><td>3</td><td>For constructor injection, enable metadata and load the polyfill before decorated classes.</td></tr>
                 <tr><td>4</td><td>Convert one feature at a time — start with a leaf component</td></tr>
                 <tr><td>5</td><td>Move state into a store class extending <code>AutoStore</code></td></tr>
                 <tr><td>6</td><td>Move side effects into lifecycle methods</td></tr>

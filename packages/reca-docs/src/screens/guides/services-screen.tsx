@@ -93,9 +93,8 @@ export class LoginStore extends AutoStore {
 }`}</code></pre>
 
         <Alert severity="info" sx={{ my: 2 }}>
-            ReCA resolves dependencies using <code>reflect-metadata</code>. Make sure
-            <code>emitDecoratorMetadata</code> and <code>experimentalDecorators</code> are
-            enabled in your <code>tsconfig.json</code>.
+            These examples use Legacy / Enterprise constructor injection with <code>reflect-metadata</code>.
+            For explicit resolution instead, see the <a href="/guides/dependency-injection">Modern example</a>.
         </Alert>
 
         <h2>Service Composition</h2>

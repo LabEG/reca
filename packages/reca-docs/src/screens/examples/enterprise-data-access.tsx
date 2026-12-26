@@ -8,8 +8,8 @@ export const dataAccess = (
             rules are defined once and reused across forms and API-boundary checks:
         </p>
         <pre><code>{`// validations/ProductPrice.ts
-import { ValidatorConstraint, ValidatorConstraintInterface } from "class-validator";
-import type { ValidationArguments } from "class-validator";
+import { ValidatorConstraint } from "class-validator";
+import type { ValidationArguments, ValidatorConstraintInterface } from "class-validator";
 
 @ValidatorConstraint({ name: "productPrice", async: false })
 export class ProductPrice implements ValidatorConstraintInterface {
@@ -36,6 +36,8 @@ export class ProductPrice implements ValidatorConstraintInterface {
     }
 }`}</code></pre>
         <pre><code>{`// validations/RequiredString.ts
+import { ValidatorConstraint, type ValidatorConstraintInterface } from "class-validator";
+
 @ValidatorConstraint({ name: "requiredString", async: false })
 export class RequiredString implements ValidatorConstraintInterface {
     validate(text: string): boolean {
@@ -47,8 +49,10 @@ export class RequiredString implements ValidatorConstraintInterface {
     }
 }
 
-// Usage in a form model
+// models/CreateProductForm.ts
 import { Validate } from "class-validator";
+import { ProductPrice } from "../validations/ProductPrice";
+import { RequiredString } from "../validations/RequiredString";
 
 export class CreateProductForm {
     @Validate(RequiredString)
@@ -96,31 +100,25 @@ export abstract class BaseHttpRepository<T extends Serializable>
         this.apiRoot = config.serverUrl + config.basePath;
     }
 
-    // Default cookies for every request
-    protected override getDefaultHeaders(): Record<string, string> {
-        return {
+    protected override setHeaders(): Headers {
+        return new Headers({
             "X-Lang": this.config.lang,
             "X-Request-Id": crypto.randomUUID(),
-        };
+        });
     }
 
     // Centralized error handling for all repositories
-    protected override async onResponseError(response: Response): Promise<never> {
-        if (response.status === 401) {
+    protected override handleError(response: Response): Promise<Response> {
+        if (response.status === 401 && typeof window !== "undefined") {
             window.location.href = "/auth/login";
         }
-
-        const body = await response.text();
-        throw new Error(
-            \`HTTP \${response.status}: \${response.statusText} — \${body}\`,
-        );
+        return super.handleError(response);
     }
 }`}</code></pre>
         <pre><code>{`// repositories/ProductRepository.ts
 import { reflection } from "reca";
 import { BaseHttpRepository } from "./base/BaseRepository";
 import { Config } from "../Config";
-import { BaseModel } from "../models/BaseModel";
 import { Product } from "../models/Product";
 import { ProductListPage } from "../models/ProductListPage";
 import type { CreateProductForm } from "../models/CreateProductForm";
@@ -128,8 +126,8 @@ import type { UpdateProductForm } from "../models/UpdateProductForm";
 import type { FilterModel } from "../models/FilterModel";
 
 @reflection
-export class ProductRepository extends BaseHttpRepository<BaseModel> {
-    protected modelConstructor = BaseModel;
+export class ProductRepository extends BaseHttpRepository<Product> {
+    protected modelConstructor = Product;
 
     constructor(config: Config) {
         super(config);
@@ -137,31 +135,32 @@ export class ProductRepository extends BaseHttpRepository<BaseModel> {
     }
 
     async getProducts(filter: FilterModel): Promise<ProductListPage> {
-        return this.send("POST", \`\${this.apiRoot}/list\`, filter, ProductListPage);
+        return this.send({
+            method: "POST", url: \`\${this.apiRoot}/list\`, body: filter, returnType: ProductListPage
+        });
     }
 
     async getProduct(id: number): Promise<Product> {
-        return this.send("GET", \`\${this.apiRoot}/\${id}\`, undefined, Product);
+        return this.getById(id);
     }
 
     async createProduct(form: CreateProductForm): Promise<number> {
-        return this.send("POST", this.apiRoot, form, 0 as any);
+        return this.send({ method: "POST", url: this.apiRoot, body: form, returnType: Number });
     }
 
     async updateProduct(id: number, form: UpdateProductForm): Promise<void> {
-        return this.send("PUT", \`\${this.apiRoot}/\${id}\`, form, undefined);
+        return this.send({ method: "PUT", url: \`\${this.apiRoot}/\${id}\`, body: form });
     }
 
     async deleteProduct(id: number): Promise<void> {
-        return this.send("DELETE", \`\${this.apiRoot}/\${id}\`, undefined, undefined);
+        return this.delete(id);
     }
 }`}</code></pre>
 
         <Alert severity="info" sx={{ my: 2 }}>
-            <code>@labeg/tfetch</code> + <code>ts-serializable</code> work together:
-            the <code>send</code> method uses the model constructor to call{" "}
-            <code>fromJSON()</code> on the API response, returning a real{" "}
-            <code>ProductDto</code> instance — not a plain JavaScript object.
+            <code>getById</code> uses <code>modelConstructor</code> to return a <code>Product</code> instance.
+            Pass a different <code>returnType</code> to <code>send</code> for a page or a numeric ID.
+            Omit it for endpoints that return no data.
         </Alert>
 
         <h3>Repositories Folder</h3>

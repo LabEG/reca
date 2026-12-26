@@ -21,6 +21,12 @@ const content = (
         </p>
 
         <h2>Tech Stack</h2>
+        <p>
+            This example uses <strong>Legacy / Enterprise</strong> constructor injection. Enable{" "}
+            <code>experimentalDecorators</code> and <code>emitDecoratorMetadata</code> and load the
+            polyfill before decorated modules in each entry point.
+        </p>
+        <pre><code>{"npm install reca reflect-metadata @labeg/tfetch@1 ts-serializable@6 class-validator styled-components"}</code></pre>
         <ul>
             <li><strong>ReCA</strong> — state management and dependency injection</li>
             <li><strong>Next.js App Router</strong> — React framework; the <code>app/</code> folder is used only for routing</li>
@@ -73,6 +79,7 @@ const content = (
         <pre><code>{`// app/products/page.tsx
 "use client";
 
+import "reflect-metadata";
 import type { JSX } from "react";
 import { Shell } from "../../src/components/shell/Shell";
 import { Layout } from "../../src/components/layout/Layout";
@@ -93,6 +100,7 @@ export default ProductsPage;`}</code></pre>
         <pre><code>{`// app/products/[id]/page.tsx
 "use client";
 
+import "reflect-metadata";
 import type { JSX } from "react";
 import { Shell } from "../../../src/components/shell/Shell";
 import { Layout } from "../../../src/components/layout/Layout";

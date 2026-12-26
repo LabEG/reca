@@ -8,13 +8,55 @@ const content = (
     <DocContent>
         <h1>Dependency Injection</h1>
         <p>
-            ReCA has <strong>built-in Dependency Injection</strong> powered
-            by <code>first-di</code> and <code>reflect-metadata</code>. Constructor parameters
-            are automatically resolved by their type — no manual wiring, no providers,
-            no container configuration.
+            Choose how your store obtains services. Both modes use the same <code>useStore</code> hook.
+            ReCA decorators <code>@notAuto()</code> and <code>@notRedraw()</code> and model decorators
+            in <code>ts-serializable</code> 6 work in either mode without relying on constructor metadata.
         </p>
 
-        <h2>How It Works</h2>
+        <h2>Modern: explicit resolution</h2>
+        <p>
+            Use standard decorators with TypeScript 5+ or no decorators at all. Leave
+            {" "}<code>experimentalDecorators</code> and <code>emitDecoratorMetadata</code> off.
+            Standard decorators do not emit <code>design:paramtypes</code>. Install <code>first-di</code>
+            directly for explicit resolution without <code>reflect-metadata</code>.
+        </p>
+        <pre><code>{"npm install reca first-di@^4.1.0"}</code></pre>
+        <pre><code>{`import { resolve } from "first-di";
+import { AutoStore, useStore } from "reca";
+
+class UserService {
+    public name(id: number): string {
+        return "User " + id;
+    }
+}
+
+class UserStore extends AutoStore {
+    public readonly users = resolve(UserService);
+}
+
+export const UserProfile = ({ id }: { id: number }) => {
+    const store = useStore(UserStore);
+    return <div>{store.users.name(id)}</div>;
+};`}</code></pre>
+        <p>
+            Without metadata, constructors receive no arguments. Resolve nested dependencies explicitly too.
+            Use component props for rendering and lifecycle arguments for client work. Direct calls to
+            {" "}<code>resolve</code> use the first-di container, not a custom ReCA resolver.
+        </p>
+
+        <h2>Legacy / Enterprise: automatic constructor injection</h2>
+        <pre><code>{"npm install reca reflect-metadata"}</code></pre>
+        <p>
+            Choose this mode for constructor injection. Enable both options below and use a compiler
+            that emits parameter metadata. Import the polyfill before decorated modules in each entry point.
+            Import injected classes as runtime values, not with <code>import type</code>.
+        </p>
+        <pre><code>{`{
+    "compilerOptions": {
+        "experimentalDecorators": true,
+        "emitDecoratorMetadata": true
+    }
+}`}</code></pre>
         <p>
             When <code>useStore(MyStore)</code> creates a store instance, ReCA reads the
             constructor parameter types via <code>reflect-metadata</code> and resolves each
@@ -23,6 +65,8 @@ const content = (
 
         <pre><code>{`import "reflect-metadata";
 import { AutoStore, reflection, useStore } from "reca";
+
+interface IUser { name: string; }
 
 // 1. Repository — data access
 export class UserRepository {
@@ -68,8 +112,8 @@ const UserProfile = () => {
 };`}</code></pre>
 
         <Alert severity="info" sx={{ my: 2 }}>
-            The entire dependency graph is resolved automatically. You never need to
-            manually instantiate services or repositories.
+            Apply <code>@reflection</code> to each class that needs constructor injection.
+            The following examples use this mode.
         </Alert>
 
         <h2>Resolution Rules</h2>
@@ -194,17 +238,6 @@ class LoginStore extends AutoStore {
     }
 }`}</code></pre>
 
-        <h2>TypeScript Requirements</h2>
-        <p>DI requires these <code>tsconfig.json</code> settings:</p>
-        <pre><code>{`{
-    "compilerOptions": {
-        "experimentalDecorators": true,
-        "emitDecoratorMetadata": true
-    }
-}`}</code></pre>
-        <p>
-            And <code>reflect-metadata</code> must be imported at your application&apos;s entry point.
-        </p>
     </DocContent>
 );
 

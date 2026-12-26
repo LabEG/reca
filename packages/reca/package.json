@@ -1,6 +1,6 @@
 {
   "name": "reca",
-  "version": "2.13.6",
+  "version": "2.14.0",
   "description": "ReCA - React Clean Architecture state manager",
   "main": "dist/index.js",
   "type": "module",
@@ -15,7 +15,7 @@
     "test-watch": "node --watch --import ./register-typescript.js --test --test-reporter=spec \"tests/**/*.spec.{ts,tsx}\"",
     "precoverage": "node -e \"require('node:fs').mkdirSync('coverage', { recursive: true })\"",
     "coverage": "node --import ./register-typescript.js --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=coverage/lcov.info \"tests/**/*.spec.{ts,tsx}\"",
-    "prepublishOnly": "npm run test && npm --prefix ../.. run check:package"
+    "prepublishOnly": "npm --prefix ../.. run check"
   },
   "keywords": [
     "react",

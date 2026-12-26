@@ -116,9 +116,10 @@ this.items = [...this.items, newItem];`}</code></pre>
             to a concrete implementation.
         </p>
 
-        <h3>Why do I get &quot;Cannot read metadata&quot; error?</h3>
+        <h3>Why are constructor arguments missing?</h3>
         <p>
-            Ensure these tsconfig settings are enabled:
+            Standard decorators do not emit parameter types. Use explicit <code>resolve()</code> in Modern mode.
+            For Legacy / Enterprise, decorate the class with <code>@reflection</code> and enable:
         </p>
         <pre><code>{`{
     "compilerOptions": {
@@ -183,8 +184,8 @@ export class MyStore extends AutoStore<IMyProps> {
 
         <h3>Can I use ReCA with JavaScript (no TypeScript)?</h3>
         <p>
-            ReCA relies on <code>reflect-metadata</code> for DI, which requires TypeScript
-            decorator metadata emission. It is designed for TypeScript projects.
+            Yes. Stores and explicit dependency resolution work without TypeScript.
+            Automatic constructor injection requires emitted parameter metadata.
         </p>
     </DocContent>
 );

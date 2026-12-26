@@ -108,20 +108,19 @@ chore: upgrade dependencies
 Before submitting your PR:
 
 ```bash
-# Run all tests
-npm test
+# Run the local CI checks from the repository root after npm ci
+npm run check
 
-# Run linter
-npm run lint
-
-# Build packages
-npm run build
+# Verify the documentation site and search index separately
+npm run build -w packages/reca-docs
 
 # Check for security vulnerabilities
 npm audit
 ```
 
-All tests must pass before your PR can be merged.
+`npm run lint` never edits files. Use `npm run lint:fix` for automatic fixes.
+`npm run check` lints both workspaces, type-checks and tests the library, then runs `npm run test:package`.
+The package check verifies versions, builds the library and checks the installed archive. Use `npm run coverage` for LCOV.
 
 ## Review Process
 

@@ -23,7 +23,16 @@ const content = (
         <h3>pnpm</h3>
         <pre><code>{"pnpm add reca"}</code></pre>
 
-        <h2>Optional Constructor Injection</h2>
+        <h2>Modern: explicit resolution</h2>
+        <p>
+            No compiler flags or polyfill are needed. To call <code>resolve(Service)</code> explicitly,
+            install <code>first-di</code> directly. Compare both modes in the{" "}
+            <a href="/guides/dependency-injection">dependency injection guide</a>.
+        </p>
+        <pre><code>{"npm install first-di@^4.1.0"}</code></pre>
+
+        <h2>Legacy / Enterprise: automatic constructor injection</h2>
+        <pre><code>{"npm install reflect-metadata"}</code></pre>
         <p>
             For automatic constructor injection with <code>first-di</code>, install
             and import <code>reflect-metadata</code> at the entry point of your
@@ -40,8 +49,7 @@ ReactDOM.createRoot(
 ).render(<App />);`}</code></pre>
 
         <Alert severity="warning" sx={{ mb: 3 }}>
-            The <code>reflect-metadata</code> import must come before any other imports in your
-            application entry point. This is required for Dependency Injection to function correctly.
+            Load <code>reflect-metadata</code> before importing classes decorated with <code>@reflection</code>.
         </Alert>
 
         <h2>TypeScript Configuration</h2>
@@ -61,22 +69,24 @@ ReactDOM.createRoot(
         <ul>
             <li><strong>React</strong> — version 16.8 or higher (the <code>createRoot</code> example requires React 18+)</li>
             <li><strong>TypeScript</strong> — version 5 or higher (recommended)</li>
-            <li><strong>reflect-metadata</strong> — required for Dependency Injection</li>
+            <li><strong>reflect-metadata</strong> is required only for automatic constructor injection.</li>
         </ul>
 
         <h2>Next.js Setup for Constructor Injection</h2>
 
         <h3>App Router</h3>
         <p>
-            Import <code>reflect-metadata</code> at the top of your root layout:
+            A server layout does not initialize the browser bundle. Import the polyfill before decorated
+            modules in each client entry and in any server entry that uses constructor injection:
         </p>
-        <pre><code>{`// app/layout.tsx
-import "reflect-metadata";
+        <pre><code>{`// app/products/page.tsx
+"use client";
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
-    return (
-        <html><body>{children}</body></html>
-    );
+import "reflect-metadata";
+import { ProductListScreen } from "./ProductListScreen";
+
+export default function ProductsPage() {
+    return <ProductListScreen />;
 }`}</code></pre>
 
         <h3>Pages Router</h3>

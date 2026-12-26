@@ -41,11 +41,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint, typecheck, test and build
+      - name: Validate before creating a release
         run: npm run check
-
-      - name: Check workspace versions before the release bump
-        run: npm run check:versions
 
       - name: Create release
         run: npm run release

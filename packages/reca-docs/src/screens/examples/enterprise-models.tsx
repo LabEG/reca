@@ -12,15 +12,16 @@ export const models = (
             with methods — not a plain object.
         </p>
         <pre><code>{`// models/BaseModel.ts
-import { Serializable } from "ts-serializable";
+import { ErrorHandling, jsonObject, Serializable } from "ts-serializable";
 
-export class BaseModel extends Serializable {
-    override onWrongType(prop: string, message: string, value: unknown) {
-        throw new Error(
-            \`\${this.constructor.name}.fromJSON: json.\${prop} \${message}: \${JSON.stringify(value)}\`,
-        );
-    }
-}`}</code></pre>
+@jsonObject({ errorHandling: ErrorHandling.ThrowAggregate })
+export class BaseModel extends Serializable {}`}</code></pre>
+        <p>
+            In <code>ts-serializable</code> 6, the root model controls error handling for the entire read.
+            Subclasses inherit this policy. Invalid field values produce an <code>AggregateError</code>
+            after conversion, even when the HTTP client suppresses warnings. Missing fields are not
+            validation errors; validate required data separately.
+        </p>
 
         <h3>Domain Classes with Business Logic</h3>
         <p>
