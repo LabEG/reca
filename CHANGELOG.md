@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.14.1] - 2026-12-26
+
+### 📚 Documentation
+
+- Update dependency injection and HTTP examples and align package checks
+
 ## [2.14.0] - 2026-12-26
 
 ### 🚀 Features
