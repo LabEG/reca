@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.14.3] - 2026-12-31
+
+### 🧪 Testing
+
+- Check inferred counter type without an unused variable
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps)* Bump glob from 15.0.11 to 15.0.20 (#132)
+
 ## [2.14.2] - 2026-12-31
 
 ### 🐛 Bug Fixes
