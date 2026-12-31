@@ -37,7 +37,7 @@
     "LICENSE"
   ],
   "dependencies": {
-    "first-di": "^4.0.1"
+    "first-di": "^4.1.2"
   },
   "peerDependencies": {
     "react": ">=16.8.0"
