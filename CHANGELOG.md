@@ -2,6 +2,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.14.2] - 2026-12-31
+
+### 🐛 Bug Fixes
+
+- *(ci)* Synchronize workspaces before tagging and gate merges on all tests
+
+### ⚙️ Miscellaneous Tasks
+
+- *(deps-dev)* Bump minimatch from 11.0.22 to 11.0.31
+- *(deps-dev)* Merge minimatch 11.0.31 (#131)
+- *(deps)* Bump first-di
+- *(deps)* Merge first-di 4.1.2 (#130)
+
 ## [2.14.1] - 2026-12-26
 
 ### 📚 Documentation
