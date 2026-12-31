@@ -36,7 +36,7 @@ const counter = useStore(Counter);
 const pending: Promise<Counter> = useStoreAsync(Counter);
 const count: number = counter.count;
 // @ts-expect-error The public hook must infer Counter rather than any.
-const invalid: string = counter.count;
+void (counter.count satisfies string);
 
 if (!(counter instanceof Store) || !((await pending) instanceof Counter) || count !== 0) {
     throw new Error("Unexpected public store or hook result");
