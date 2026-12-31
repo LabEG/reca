@@ -15,7 +15,7 @@
     "coverage": "npm run coverage -w packages/reca",
     "lint": "npm run lint --workspaces",
     "lint:fix": "npm run lint:fix --workspaces",
-    "release": "cliff-jumper -n reca -p . --tag-template \"v{{new-version}}\" && npm run sync-version && npm run sync-changelog",
+    "release": "cliff-jumper -n reca -p . --tag-template \"v{{new-version}}\" --skip-tag --no-skip-changelog && npm run sync-version && npm run sync-changelog && node scripts/commit-release.js",
     "sync-version": "node scripts/sync-version.js",
     "sync-changelog": "node scripts/sync-changelog.js",
     "test": "npm test -w packages/reca",
